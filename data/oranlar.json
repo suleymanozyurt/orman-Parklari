@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-03T15:29:47+03:00",
+ "guncelleme": "2026-12-04T11:16:21+03:00",
  "tufe": {
   "seri": "TÜFE (2025=100 bağlantılı) on iki aylık ortalamalara göre değişim oranı",
   "kaynak": "TÜİK Tüketici Fiyat Endeksi bültenleri",
@@ -204,7 +204,7 @@
     null
    ]
   },
-  "son_kontrol": "2026-12-03 15:29",
+  "son_kontrol": "2026-12-04 11:16",
   "kayit": {
    "2026-10": {
     "alindi": "2026-11-03 17:59",
@@ -215,13 +215,13 @@
     "kaynak": "TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre)"
    }
   },
-  "son_deneme": "2026-12-03 15:29",
-  "son_basarili_kontrol": "2026-12-03 15:29"
+  "son_deneme": "2026-12-04 11:16",
+  "son_basarili_kontrol": "2026-12-04 11:16"
  },
  "gz": {
   "kaynak": "6183 s.K. m.51 — Cumhurbaşkanı Kararları (Resmî Gazete)",
-  "son_kontrol": "2026-11-26 22:30",
-  "durum": "Tarama eksik: 7/7 günlük fihriste erişildi; 1 karar okunamadı. Son kayıtlı oranlar korunuyor.",
+  "son_kontrol": "2026-12-04 11:16",
+  "durum": "Resmî Gazete: 7 günlük tarama tamamlandı; yeni oran varsa yürürlük tablosuna işlendi.",
   "oranlar": [
    [
     "2010-10-19",
@@ -260,22 +260,17 @@
     0.037
    ]
   ],
-  "son_deneme": "2026-12-03 15:29",
+  "son_deneme": "2026-12-04 11:16",
   "tarama": {
    "istenen": 7,
    "ok": 7,
    "eksik": [],
-   "karar_eksik": [
-    "https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-15.pdf"
-   ]
+   "karar_eksik": []
   },
-  "son_basarili_kontrol": "2026-11-26 22:30"
+  "son_basarili_kontrol": "2026-12-04 11:16"
  },
  "gz_kdv": 0.2,
  "son_calisma_kaydi": [
-  "RG 2026-11-27 karar bulundu: –– 6183 Sayılı Amme Alacaklarının Tahsil Usulü Hakkında Kanunun 51 inci Maddesinin Birinci Fıkrasında Yer Alan Gecikme Zammı Oranının, Her Ay İçin Ayrı Ayrı Uygulanmak Üzere %3,2 Olarak Belirlenmesi Hakkında Karar (Karar Sayısı: 12028) https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-15.pdf",
-  "karar metni (ilk 300): 27 Kasım 2026 CUMA Resmî Gazete Sayı : 33443 CUMHURBAŞKANI KARARI Karar Sayısı: 12028 26 Kasım 2026 Recep Tayyip ERDOĞAN CUMHURBAŞKANI ",
-  "Kararın yürürlük tarihi otomatik doğrulanamadı; teyit gerekli",
   "TÜFE (portal): TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre) — 23 bilinen ayla doğrulandı"
  ]
 }
