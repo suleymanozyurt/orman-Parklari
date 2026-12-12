@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-11T06:16:18+03:00",
+ "guncelleme": "2026-12-12T03:23:47+03:00",
  "tufe": {
   "seri": "TÜFE (2025=100 bağlantılı) on iki aylık ortalamalara göre değişim oranı",
   "kaynak": "TÜİK Tüketici Fiyat Endeksi bültenleri",
@@ -204,7 +204,7 @@
     null
    ]
   },
-  "son_kontrol": "2026-12-11 06:16",
+  "son_kontrol": "2026-12-12 03:23",
   "kayit": {
    "2026-10": {
     "alindi": "2026-11-03 17:59",
@@ -215,13 +215,13 @@
     "kaynak": "TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre)"
    }
   },
-  "son_deneme": "2026-12-11 06:16",
-  "son_basarili_kontrol": "2026-12-11 06:16"
+  "son_deneme": "2026-12-12 03:23",
+  "son_basarili_kontrol": "2026-12-12 03:23"
  },
  "gz": {
   "kaynak": "6183 s.K. m.51 — Cumhurbaşkanı Kararları (Resmî Gazete)",
-  "son_kontrol": "2026-12-11 02:58",
-  "durum": "Tarama eksik: 0/7 günlük fihriste erişildi; 0 karar okunamadı. Son kayıtlı oranlar korunuyor.",
+  "son_kontrol": "2026-12-12 03:23",
+  "durum": "Resmî Gazete: 7 günlük tarama tamamlandı; yeni oran varsa yürürlük tablosuna işlendi.",
   "oranlar": [
    [
     "2010-10-19",
@@ -260,32 +260,17 @@
     0.037
    ]
   ],
-  "son_deneme": "2026-12-11 06:16",
+  "son_deneme": "2026-12-12 03:23",
   "tarama": {
    "istenen": 7,
-   "ok": 0,
-   "eksik": [
-    "2026-12-11",
-    "2026-12-10",
-    "2026-12-09",
-    "2026-12-08",
-    "2026-12-07",
-    "2026-12-06",
-    "2026-12-05"
-   ],
+   "ok": 7,
+   "eksik": [],
    "karar_eksik": []
   },
-  "son_basarili_kontrol": "2026-12-11 02:58"
+  "son_basarili_kontrol": "2026-12-12 03:23"
  },
  "gz_kdv": 0.2,
  "son_calisma_kaydi": [
-  "RG 2026-12-11 alınamadı: The read operation timed out",
-  "RG 2026-12-10 alınamadı: The read operation timed out",
-  "RG 2026-12-09 alınamadı: The read operation timed out",
-  "RG 2026-12-08 alınamadı: The read operation timed out",
-  "RG 2026-12-07 alınamadı: The read operation timed out",
-  "RG 2026-12-06 alınamadı: The read operation timed out",
-  "RG 2026-12-05 alınamadı: The read operation timed out",
   "TÜFE (portal): TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre) — 23 bilinen ayla doğrulandı"
  ]
 }
