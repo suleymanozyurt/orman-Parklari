@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-15T10:32:17+03:00",
+ "guncelleme": "2026-12-16T05:54:07+03:00",
  "tufe": {
   "seri": "TÜFE (2025=100 bağlantılı) on iki aylık ortalamalara göre değişim oranı",
   "kaynak": "TÜİK Tüketici Fiyat Endeksi bültenleri",
@@ -204,7 +204,7 @@
     null
    ]
   },
-  "son_kontrol": "2026-12-15 10:32",
+  "son_kontrol": "2026-12-16 05:54",
   "kayit": {
    "2026-10": {
     "alindi": "2026-11-03 17:59",
@@ -215,13 +215,13 @@
     "kaynak": "TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre)"
    }
   },
-  "son_deneme": "2026-12-15 10:32",
-  "son_basarili_kontrol": "2026-12-15 10:32"
+  "son_deneme": "2026-12-16 05:54",
+  "son_basarili_kontrol": "2026-12-16 05:54"
  },
  "gz": {
   "kaynak": "6183 s.K. m.51 — Cumhurbaşkanı Kararları (Resmî Gazete)",
   "son_kontrol": "2026-12-15 10:32",
-  "durum": "Resmî Gazete: 7 günlük tarama tamamlandı; yeni oran varsa yürürlük tablosuna işlendi.",
+  "durum": "Tarama eksik: 0/7 günlük fihriste erişildi; 0 karar okunamadı. Son kayıtlı oranlar korunuyor.",
   "oranlar": [
    [
     "2010-10-19",
@@ -260,17 +260,32 @@
     0.037
    ]
   ],
-  "son_deneme": "2026-12-15 10:32",
+  "son_deneme": "2026-12-16 05:54",
   "tarama": {
    "istenen": 7,
-   "ok": 7,
-   "eksik": [],
+   "ok": 0,
+   "eksik": [
+    "2026-12-16",
+    "2026-12-15",
+    "2026-12-14",
+    "2026-12-13",
+    "2026-12-12",
+    "2026-12-11",
+    "2026-12-10"
+   ],
    "karar_eksik": []
   },
   "son_basarili_kontrol": "2026-12-15 10:32"
  },
  "gz_kdv": 0.2,
  "son_calisma_kaydi": [
+  "RG 2026-12-16 alınamadı: The read operation timed out",
+  "RG 2026-12-15 alınamadı: The read operation timed out",
+  "RG 2026-12-14 alınamadı: The read operation timed out",
+  "RG 2026-12-13 alınamadı: The read operation timed out",
+  "RG 2026-12-12 alınamadı: The read operation timed out",
+  "RG 2026-12-11 alınamadı: The read operation timed out",
+  "RG 2026-12-10 alınamadı: The read operation timed out",
   "TÜFE (portal): TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre) — 23 bilinen ayla doğrulandı"
  ]
 }
