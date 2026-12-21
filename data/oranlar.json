@@ -1,11 +1,11 @@
 {
- "guncelleme": "2026-12-20T22:57:03+03:00",
+ "guncelleme": "2026-12-21T19:47:14+03:00",
  "tufe": {
   "seri": "TÜFE (2025=100 bağlantılı) on iki aylık ortalamalara göre değişim oranı",
   "kaynak": "TÜİK Tüketici Fiyat Endeksi bültenleri",
   "kaynak_url": "https://veriportali.tuik.gov.tr/tr/press-releases",
   "son_ay": "2026-11",
-  "durum": "otomatik: TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre) — 23 bilinen ayla doğrulandı",
+  "durum": "otomatik güncelleme yapılamadı: TÜİK veri portalına ulaşılamadı: <urlopen error _ssl.c:994: The handshake operation timed out>",
   "degerler": {
    "2013": [
     0.0862,
@@ -215,13 +215,13 @@
     "kaynak": "TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre)"
    }
   },
-  "son_deneme": "2026-12-20 22:57",
+  "son_deneme": "2026-12-21 19:47",
   "son_basarili_kontrol": "2026-12-20 22:57"
  },
  "gz": {
   "kaynak": "6183 s.K. m.51 — Cumhurbaşkanı Kararları (Resmî Gazete)",
-  "son_kontrol": "2026-12-20 18:38",
-  "durum": "Tarama eksik: 0/7 günlük fihriste erişildi; 0 karar okunamadı. Son kayıtlı oranlar korunuyor.",
+  "son_kontrol": "2026-12-21 19:47",
+  "durum": "Resmî Gazete: 7 günlük tarama tamamlandı; yeni oran varsa yürürlük tablosuna işlendi.",
   "oranlar": [
    [
     "2010-10-19",
@@ -260,32 +260,17 @@
     0.037
    ]
   ],
-  "son_deneme": "2026-12-20 22:57",
+  "son_deneme": "2026-12-21 19:47",
   "tarama": {
    "istenen": 7,
-   "ok": 0,
-   "eksik": [
-    "2026-12-20",
-    "2026-12-19",
-    "2026-12-18",
-    "2026-12-17",
-    "2026-12-16",
-    "2026-12-15",
-    "2026-12-14"
-   ],
+   "ok": 7,
+   "eksik": [],
    "karar_eksik": []
   },
-  "son_basarili_kontrol": "2026-12-20 18:38"
+  "son_basarili_kontrol": "2026-12-21 19:47"
  },
  "gz_kdv": 0.2,
  "son_calisma_kaydi": [
-  "RG 2026-12-20 alınamadı: The read operation timed out",
-  "RG 2026-12-19 alınamadı: The read operation timed out",
-  "RG 2026-12-18 alınamadı: The read operation timed out",
-  "RG 2026-12-17 alınamadı: The read operation timed out",
-  "RG 2026-12-16 alınamadı: The read operation timed out",
-  "RG 2026-12-15 alınamadı: The read operation timed out",
-  "RG 2026-12-14 alınamadı: The read operation timed out",
-  "TÜFE (portal): TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre) — 23 bilinen ayla doğrulandı"
+  "TÜFE (portal): TÜİK veri portalına ulaşılamadı: <urlopen error _ssl.c:994: The handshake operation timed out>"
  ]
 }
