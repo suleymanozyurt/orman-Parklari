@@ -1,7 +1,7 @@
 /* Orman Parkları — uygulama (görüntüleyici + yönetici). Sayfalar: genel, park, alacaklar, hesap, denetim, ekler, parklar, zincir, muhasebe, veriler */
 (function () {
   'use strict';
-  const BUILD = { version: '71', date: '22.11.2026' };
+  const BUILD = { version: '72', date: '22.12.2026' };
   const CFG = { owner: 'suleymanozyurt', repo: 'orman-Parklari', branch: 'main', veri: 'data/veri.enc', oran: 'data/oranlar.json', teblig: 'data/teblig.enc', ekler: 'data/ekler.enc', yonetici: 'data/yonetici.enc', kullanicilar: 'data/kullanicilar.enc', harita: 'data/harita.enc' };
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -343,7 +343,7 @@
   const yetki = (r) => !!(!S.yerelPaket && S.owner && S.rol && S.rol[r]);
   function rolSinif() { document.body.classList.toggle('is-owner', !!S.owner && !S.yerelPaket); Object.keys(ROL).forEach((r) => document.body.classList.toggle('r-' + r, yetki(r))); }
   // her işlemin gerektirdiği yetki (yetkisi olmayan kullanıcıda düğme çalışmaz)
-  const GEREK = { parkDuzenle: 'duzenle', defterEkle: 'duzenle', defterSil: 'duzenle', ekKiraEkle: 'duzenle', ekKiraSil: 'duzenle', denDuzenle: 'duzenle', kurumDuzenle: 'duzenle',
+  const GEREK = { kaynakGuncelle: 'duzenle', parkDuzenle: 'duzenle', defterEkle: 'duzenle', defterSil: 'duzenle', ekKiraEkle: 'duzenle', ekKiraSil: 'duzenle', denDuzenle: 'duzenle', kurumDuzenle: 'duzenle',
     fDuzenle: 'duzenle', fSifirla: 'duzenle', haritaYukle: 'duzenle', hTesisEkle: 'duzenle', haritaSil: 'duzenle', gypSil: 'duzenle', planDuz: 'duzenle', islemDuzenle: 'duzenle', kaynakIncele: 'duzenle',
     csvYukle: 'muhasebe', kayitEkle: 'muhasebe', kayitSil: 'muhasebe', tahsilat: 'muhasebe', tahakkuk: 'muhasebe', tEt: 'muhasebe', tEtP: 'muhasebe', tGeri: 'muhasebe', vadeDuz: 'muhasebe', vadeSil: 'muhasebe',
     gzGir: 'yonetim', gzSil: 'yonetim', tufeGir: 'yonetim', sifreDegis: 'yonetim', yPwDegis: 'yonetim', anahtarYenile: 'yonetim', yedekYukle: 'yonetim', kulEkle: 'yonetim', kulDuz: 'yonetim', kulSil: 'yonetim', driveIncele: 'yonetim' };
@@ -399,7 +399,7 @@
     const tab = ['genel', 'harita', 'parklar', 'muhasebe'].map((id) => { const x = PAGES.find((p) => p.id === id); return '<a href="#/' + id + '" data-p="' + id + '">' + svg(x.ic, 22) + x.s + (id === 'alacaklar' ? '<span class="cnt" id="cntAl2"></span>' : '') + '</a>'; }).join('');
     A.innerHTML =
       '<header class="mbar">' + LOGO(34) + '<b id="mTitle">Orman Parkları</b>' +
-      '<button class="ib" id="mSearch" aria-label="Sor asistanı" aria-controls="sohbet" aria-expanded="false">' + svg(IC.search, 18, 2) + '</button><button class="ib" id="mMore" aria-label="İşlemler">' +
+      '<button class="ib ib-sor" id="mSearch" aria-label="Sor asistanı" aria-controls="sohbet" aria-expanded="false">' + svg(IC.search, 18, 2) + '<span>Sor</span></button><button class="ib" id="mMore" aria-label="İşlemler">' +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button></header>' +
       '<nav class="tabbar" aria-label="Alt menü">' + tab + '<button id="tMore">' + svg(IC.menu, 22) + 'Daha</button></nav>' +
       '<aside class="side"><div class="side-scroll"><div class="brand">' + LOGO(40) + '<div><b>Orman Parkları<br>Yönetim Sistemi</b></div></div>' +
@@ -411,7 +411,7 @@
       '<div class="sbox"><span class="lbl">İşlemler</span>' +
       '<details class="side-tools"><summary>Çıktı ve paylaşım</summary><div class="sgrid"><button class="sbtn" data-a="geri">Geri</button><button class="sbtn" data-a="pdf">PDF kaydet</button></div>' +
       '<div class="sgrid"><button class="sbtn" data-a="csv">CSV indir</button><button class="sbtn" data-a="paylas">Paylaş</button></div>' +
-      '</details><button class="sbtn own-only" data-a="belgeEkle">Belgeyle güncelle</button><button class="sbtn" data-a="yenile">Verileri yenile</button>' +
+      '</details><button class="sbtn duz-only" data-a="kaynakGuncelle">Kaynakları güncelle</button><button class="sbtn own-only" data-a="belgeEkle">Belgeyle güncelle</button><button class="sbtn" data-a="yenile">Verileri yenile</button>' +
       '<button class="sbtn pri own-only" id="bKaydet" data-a="kaydet">Değişiklikleri kaydet</button>' +
       '<button class="sbtn view-only" data-a="giris">Yönetici girişi</button><button class="sbtn own-only" data-a="cikis">Yönetici çıkışı</button></div>' +
       '<div id="adminTools"></div><div id="sessionConnection"></div><details class="side-data"><summary>Veri durumu · v' + BUILD.version + '</summary><div class="foot" id="sFoot"></div></details></div></aside>' +
@@ -440,8 +440,8 @@
     $('#sFoot').innerHTML = 'Rapor tarihi <b class="n">' + fd(S.rapor) + '</b><br>Döküm son yevmiye: 120 <b class="n">' + fd(dsn['120']) + '</b> · 127 <b class="n">' + fd(dsn['127']) + '</b><br>TÜFE son veri <b>' + (sonAy ? AY[sonAy[1] - 1] + ' ' + sonAy[0] : '—') + '</b>' +
       (tufeGecikti() ? '<br><span class="warn">TÜFE güncellemesi bekleniyor</span>' : '') + '<br>GZ oranı <b>%' + (gzSon()[1] * 100).toLocaleString('tr-TR') + '</b> · ' + fd(gzSon()[0]) +
       '<div class="role ' + (S.owner ? 'own' : '') + '" style="margin-top:8px"><i></i>' + (S.owner ? esc(S.kim) + ' · ' + Object.keys(ROL).filter(yetki).map((r) => ({ duzenle: 'düzenleme', muhasebe: 'muhasebe', yonetim: 'yönetim' }[r])).join(', ') : 'Görüntüleme') + '</div><div id="syncStatus" role="status" style="margin-top:8px">' + esc(S.syncText || 'Otomatik senkronizasyon hazırlanıyor') + '</div>' + (S.lastRefresh ? '<div>Son yenileme <b>' + esc(S.lastRefresh) + '</b></div>' : '');
-    const b = $('#bKaydet'); if (b) b.textContent = S.dirty ? 'Değişiklikleri kaydet (' + S.dirty + ')' : (S.writeStatus?.ok === false ? 'Kayıt bağlantısını düzelt' : 'Değişiklik yok');
-    const adminTools=$('#adminTools');if(adminTools)adminTools.innerHTML=yetki('yonetim')?'<button class="sbtn" style="width:calc(100% - 24px);margin:10px 12px 0" data-a="girisGecmisi">Giriş geçmişi · bu cihaz</button>':'';
+    const b = $('#bKaydet'); if (b) b.classList.toggle('bos', !S.dirty && S.writeStatus?.ok !== false); if (b) b.textContent = S.dirty ? 'Değişiklikleri kaydet (' + S.dirty + ')' : (S.writeStatus?.ok === false ? 'Kayıt bağlantısını düzelt' : 'Değişiklik yok');
+    const adminTools=$('#adminTools');if(adminTools)adminTools.innerHTML=yetki('yonetim')?'<button class="sbtn" data-a="girisGecmisi">Giriş geçmişi · bu cihaz</button>':'';
     const connection = $('#sessionConnection'); if (connection) connection.innerHTML = S.yerelPaket ? '<span class="session-label">Yerel önizleme</span>' : S.owner && S.writeStatus?.ok === false ? '<button class="sbtn connection-warn" data-a="kayitBaglantisi">Yönetici açık · kayıt bağlantısı kapalı</button>' : '<span class="session-label">' + (S.owner ? (S.writeStatus?.ok ? 'Yönetici · kayıt bağlantısı açık' : 'Yönetici oturumu') : 'Görüntüleme modu') + '</span>';
   }
   const gzSon = () => S.gzO[S.gzO.length - 1];
@@ -540,7 +540,7 @@
     modal('Menü', '<div class="menu">' + navMarkup(true) + '</div>' +
       '<div class="f"><label>Seçili park</label><select class="fld" id="mPark">' + S.veri.parks.map((p) => '<option' + (p.kisa === S.park ? ' selected' : '') + '>' + esc(p.kisa) + '</option>').join('') + '</select></div>' +
       (late.length ? '<div class="chiprow">' + late.map((k) => '<button class="btn sm red" data-a="park" data-k="' + esc(k) + '" data-go="park">' + esc(k) + '</button>').join('') + '</div>' : '') +
-      '<div class="frow"><button class="btn" data-a="pdf">PDF kaydet</button><button class="btn" data-a="csv">CSV indir</button><button class="btn" data-a="paylas">Paylaş</button><button class="btn" data-a="yenile">Verileri yenile</button>' +
+      '<div class="frow"><button class="btn" data-a="pdf">PDF kaydet</button><button class="btn" data-a="csv">CSV indir</button><button class="btn" data-a="paylas">Paylaş</button><button class="btn" data-a="yenile">Verileri yenile</button><button class="btn duz-only" data-a="kaynakGuncelle">Kaynakları güncelle</button>' +
       '<button class="btn pri own-only" data-a="kaydet">' + (S.writeStatus?.ok === false ? 'Kayıt bağlantısını düzelt' : 'Değişiklikleri kaydet') + (S.dirty ? ' (' + S.dirty + ')' : '') + '</button>' +
       '<button class="btn view-only" data-a="giris">Yönetici girişi</button><button class="btn own-only" data-a="cikis">Yönetici çıkışı</button></div>' +
       '<p class="muted" style="font-size:13px;margin:0">Rapor tarihi ' + fd(S.rapor) + ' · Döküm son yevmiye 120: ' + fd(E.dokumSon(S.veri)['120']) + ', 127: ' + fd(E.dokumSon(S.veri)['127']) + ' · ' + (S.owner ? esc(S.kim) : 'Görüntüleme') + '</p>');
@@ -715,7 +715,7 @@
       '<a href="#/' + id + (['denetim','ekler'].includes(id) ? q : '') + '">' + svg(icon,20) + '<span><strong>' + baslik +
       '</strong><small>' + esc(alt) + '</small></span></a>').join('') + '</nav>';
     return '<div class="pagehead overview-heading"><div><h1>Genel Durum</h1><p>İstanbul Orman İşletme Müdürlüğü · ' + fd(R) +
-      '</p></div><button class="btn sm own-only" data-a="belgeEkle">Belgeyle güncelle</button></div>' + quick +
+      '</p></div><div class="hbtns duz-only"><button class="btn pri" data-a="kaynakGuncelle">Kaynakları güncelle</button><button class="btn" data-a="belgeEkle">Belgeyle güncelle</button></div></div>' + quick +
       '<div class="split overview-work">' + todoH + '<details class="overview-detail overview-upcoming"><summary>Önümüzdeki 60 gün · ' + up.length + ' vade</summary>' + tlH + '</details></div>' + banners() +
       '<details class="overview-detail overview-balances"><summary>Mali özet ve belgeli alacaklar</summary>' + kpis + hero + belgeliBorcPanel() + '</details>' +
       '<details class="overview-detail overview-calendar"><summary>' + y + ' ödeme takvimi · ' + D.length + ' park</summary>' + cal + '</details>';
@@ -738,7 +738,7 @@
   }
   function banners() {
     const ds = E.dokumSon(S.veri), son = sonTufeAyi();
-    let h = '<details class="freshness noprint"><summary><span class="freshness-dot"></span><b>Veri kapsamı</b><span>120: ' + fd(ds['120']) + ' · 127: ' + fd(ds['127']) + ' · TÜFE: ' + (son ? AY[son[1]-1] + ' ' + son[0] : '—') + '</span><small>Ayrıntılar</small></summary><div>' + dokumNotu() + '<p>Drive kaynak karşılaştırması: ' + esc(S.veri.meta.drive_kontrol?.tarih ? fd(S.veri.meta.drive_kontrol.tarih) : 'Kayıt yok') + '. Bu tarih muhasebe döküm tarihi değildir.</p><p>Program sürümü v' + BUILD.version + ' (' + BUILD.date + '). Kaynakla eşleşme, muhasebe dökümünün bugüne ait olduğu anlamına gelmez.</p><button class="btn sm" data-a="yenile">Kaynakları yeniden kontrol et</button></div></details>';
+    let h = '<details class="freshness noprint"><summary><span class="freshness-dot"></span><b>Veri kapsamı</b><span>120: ' + fd(ds['120']) + ' · 127: ' + fd(ds['127']) + ' · TÜFE: ' + (son ? AY[son[1]-1] + ' ' + son[0] : '—') + ' · Harita: ' + (S.veri.meta.ana_harita ? esc(S.veri.meta.ana_harita.etiket) + ' (' + fd(S.veri.meta.ana_harita.yukleme) + ')' : 'ana harita aktarılmadı') + '</span><small>Ayrıntılar</small></summary><div>' + dokumNotu() + '<p>Drive kaynak karşılaştırması: ' + esc(S.veri.meta.drive_kontrol?.tarih ? fd(S.veri.meta.drive_kontrol.tarih) : 'Kayıt yok') + '. Bu tarih muhasebe döküm tarihi değildir.</p><p>Program sürümü v' + BUILD.version + ' (' + BUILD.date + '). Kaynakla eşleşme, muhasebe dökümünün bugüne ait olduğu anlamına gelmez.</p><button class="btn sm" data-a="yenile">Kaynakları yeniden kontrol et</button></div></details>';
     if (tufeGecikti()) { const s = sonTufeAyi(); h += '<div class="banner noprint">' + svg(IC.clock, 18, 2) + '<div><b>TÜFE güncellemesi bekleniyor.</b> Elde en son ' + (s ? AY[s[1] - 1] + ' ' + s[0] : '—') + ' verisi var. Otomatik güncelleme günde bir kez TÜİK’ten denenir' + (S.oran.tufe.durum ? ' (' + esc(S.oran.tufe.durum) + ')' : '') + '. Kira hesapları bu aya kadar doğrudur.</div></div>'; }
     if (S.esl.uyarilar.length) h += '<div class="banner">' + svg(IC.check, 18, 2) + '<div><b>Muhasebe eşleştirme uyarısı:</b> ' + S.esl.uyarilar.map(esc).join(' · ') + '</div></div>';
     return h;
@@ -758,14 +758,14 @@
     const A = S.al.filter((a) => a.park === p.kisa);
     const kalan = o.kalan != null ? o.kalan.toLocaleString('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' yıl' : '—';
     const head = '<section class="phead"><div><div class="tag"><b>' + esc(p.durum) + '</b>' + esc(p.seflik) + ' Şefliği · ' + esc(p.sekil || '') + (p.alan ? ' · ' + p.alan.toLocaleString('tr-TR') + ' ha' : '') + '</div>' +
-      '<h1>' + esc(p.ad) + '</h1><p>' + esc(p.isletmeci || '—') + (p.vkn ? ' <span style="color:#A9C7B4">(' + (p.vkn.length === 11 ? 'TCKN ' : 'VKN ') + esc(p.vkn) + ')</span>' : '') + '</p>' +
+      '<h1>' + esc(p.ad) + '</h1><p>' + esc(p.isletmeci || '—') + (p.vkn ? ' <span class="vkn">(' + (p.vkn.length === 11 ? 'TCKN ' : 'VKN ') + esc(p.vkn) + ')</span>' : '') + '</p>' +
       '<div class="facts"><div>Sözleşme<b class="n">' + (p.soz_bas ? fd(p.soz_bas) + ' – ' + fd(p.soz_bit) : '—') + '</b></div><div>Kalan süre<b>' + kalan + '</b></div><div>İhale bedeli<b class="n">' + (p.ihale_b != null ? tl(p.ihale_b) + ' TL' : '—') + '</b></div></div>' +
-      '<div class="hbtns" style="margin-top:14px"><a class="btn sm" href="#/bilgi?p=' + encodeURIComponent(p.kisa) + '">Bilgi notu</a><button class="btn sm own-only" data-a="parkDuzenle" data-k="' + esc(p.kisa) + '">Park bilgilerini düzenle</button></div></div>' +
+      '<div class="hbtns" style="margin-top:14px"><button class="btn sm own-only" data-a="parkDuzenle" data-k="' + esc(p.kisa) + '">Park bilgilerini düzenle</button></div></div>' +
       '<div class="big"><span>Muhasebe anaparası (120/127)</span><strong class="n">' + tl(o.acik) + ' TL</strong><div class="row"><div>Vadesi geçmiş<b class="n">' + tl(o.vgec) + '</b></div><div>Bu kalemlerin hesaplanan GZ ve KDV’si<b class="n">' + tl(o.gz) + '</b></div></div></div>' + treeSvg(11, 41) + '</section>';
     const uy = o.uyari.filter((u) => u !== 'Vadesi geçmiş alacak');
     const alert = (o.vgec > 0 || uy.length) ? '<div class="alert ' + (o.vgec > 0 ? 'red' : 'amb') + '">' + svg('M12 3 2 21h20zM12 10v5M12 18h.01', 18, 2) + '<span>' +
       (o.vgec > 0 ? 'Vadesi geçmiş muhasebe anaparası ' + tl(o.vgec) + ' TL. En eski vade ' + fd(o.enEski) + '. ' : '') +
-      esc([fesihTakipMetni(o, R), ...uy, parkTakipNotu(p)].filter(Boolean).join(' ')) + '</span></div>' : '';
+      esc([fesihTakipMetni(o, R), ...uy, parkTakipNotu(p)].filter(Boolean).join(' · ')) + '</span></div>' : '';
     // taksitler
     const tk = {}; A.filter((a) => a.grup === y + ' tahakkuku' && a.tur === 'Kira').forEach((a) => { const k = a.esas; tk[k] = tk[k] || { esas: k, t: 0, d: [], o: [] }; tk[k].t += a.tutar; tk[k].d.push(a.durum); if (a.odeme) tk[k].o.push(a.odeme); });
     const tks = Object.values(tk).sort((a, b) => (a.esas < b.esas ? -1 : 1));
@@ -1045,9 +1045,9 @@
         '<p style="font-size:13px;margin:10px 0 0;line-height:1.45;color:var(--ink2)">' + esc(r.durum) + '.</p><p class="muted" style="font-size:12.5px;margin:6px 0 0;line-height:1.45">' + esc(pl.aciklama) + (pl.belgeler ? ' Belgeler: ' + esc(pl.belgeler) : '') + '</p></div>'; }).join('');
     S.csv = { name: 'denetim', head: ['Park', 'Dönem', 'Tarih'].concat(C).concat(['Genel kanaat']), rows: D.map((d) => [d.park, d.donem, fd(d.tarih)].concat(C.map((k) => d[k])).concat([d['Genel kanaat']])) };
     const tk = (S.veri.takip || []).slice().sort((a, b) => ((b.tarih || '') > (a.tarih || '') ? 1 : -1));
-    return '<div class="pagehead"><div><h1>Denetim ve planlar</h1><p>' + (son ? E.year(son) + ' yılı ' + (D[0] ? esc(D[0].donem.split(' (')[0].split('/ ')[1] || '') : '') + ' Ek-10 denetim raporları ' + fd(son) + '’da imzalandı. ' : '') + 'Komisyon yılda iki kez denetler (Md. 42/3); temizlik ve bakım her ay denetlenir (Md. 42/7).</p></div></div>' + denRaporPanel() +
+    return '<div class="pagehead"><div><h1>Denetim ve planlar</h1><p>' + (son ? E.year(son) + ' yılı ' + (D[0] ? esc((D[0].donem || '').split(' (')[0].split('/ ')[1] || '') : '') + ' Ek-10 denetim raporları ' + fd(son) + '’da imzalandı. ' : '') + 'Komisyon yılda iki kez denetler (Md. 42/3); temizlik ve bakım her ay denetlenir (Md. 42/7).</p></div></div>' + denRaporPanel() +
       '<section class="sumrow">' + sm.map((s) => '<div class="sm"><b class="n" style="color:' + s[2] + '">' + s[0] + '</b><span>' + s[1] + '</span></div>').join('') + '</section>' +
-      '<section class="card"><div class="ch"><h2>' + (D[0] ? esc(D[0].donem.split(' (')[0]) : 'Denetim') + ' sonuçları</h2><span class="muted" style="font-size:13px">Kaynak: imzalı Ek-10 raporları</span></div><div class="scroll"><table class="rt" style="min-width:1040px"><thead><tr><th>Park</th>' +
+      '<section class="card"><div class="ch"><h2>' + (D[0] ? esc((D[0].donem || '').split(' (')[0]) : 'Denetim') + ' sonuçları</h2><span class="muted" style="font-size:13px">Kaynak: imzalı Ek-10 raporları</span></div><div class="scroll"><table class="rt" style="min-width:1040px"><thead><tr><th>Park</th>' +
       ['Ödeme planı', 'Onaylı plan', 'Tesis bakımı', 'Saha temizliği', 'Şartname ve sözleşme'].map((h) => '<th style="text-align:center">' + h + '</th>').join('') + '<th>Komisyonun kanaati</th><th class="noprint"></th></tr></thead><tbody>' +
       D.map((d) => '<tr>' + td('<a href="#/park?p=' + encodeURIComponent(d.park) + '" data-k="' + esc(d.park) + '" data-go="park" style="font-weight:600">' + esc(d.park) + '</a>', '', 'lead') +
         ['Ödeme planı', 'Onaylı plan', 'Tesis bakımı', 'Saha temizliği', 'Şartname ve sözleşme'].map((h, i) => td('<span class="v ' + cls(d[C[i]]) + '">' + esc(sh(d[C[i]])) + '</span>', h, '', ' style="text-align:center"')).join('') +
@@ -1099,7 +1099,7 @@
       F('Ek-17', 'Tip Sözleşme', 'İdare ile işletmeci.', 'Gerekirse noter tasdiki (kamu tüzel kişiliğinde aranmaz); örneği 15 gün içinde GM’ye.', 'Md. 12/1, 13/1', p.soz_bas ? fd(p.soz_bas) + ' – ' + fd(p.soz_bit) : null),
       F('Ek-9', 'Örnek Saha Teslim Tesellüm Tutanağı', 'İşletme şefi sahayı teslim eder.', 'Sözleşmeden sonra en geç 5 iş günü; örneği 15 gün içinde GM’ye.', 'Md. 27/1', p.teslim ? 'Teslim ' + fd(p.teslim) + (p.soz_bas && p.teslim < p.soz_bas ? ' · sözleşme tarihinden önce kayıtlı' : '') : null, p.soz_bas && p.teslim && p.teslim < p.soz_bas ? 'amb-t' : ''),
       G('İşletme ve denetim', 'yılda iki dönem komisyon denetimi'),
-      F('Ek-10', 'Denetim Raporu', 'Komisyon, yılda iki dönem.', 'Aykırılıkta GM’ye bilgi; işletmeci veya yetkilisinin imzası.', 'Md. 42/3–4', den ? den.donem.split(' (')[0] + ' raporu ' + fd(den.tarih) : 'Denetim kaydı yok', den ? '' : 'amb-t'),
+      F('Ek-10', 'Denetim Raporu', 'Komisyon, yılda iki dönem.', 'Aykırılıkta GM’ye bilgi; işletmeci veya yetkilisinin imzası.', 'Md. 42/3–4', den ? (den.donem || '').split(' (')[0] + ' raporu ' + fd(den.tarih) : 'Denetim kaydı yok', den ? '' : 'amb-t'),
       G('Değişiklik, devir ve iptal', 'sınır ve statü değişikliği, devir, iptal'),
       F('Ek-6', 'Sınır Değişikliği Teklif Raporu', 'Sınır genişletilecek veya daraltılacaksa.', 'Bölge görüşüyle GM’ye.', 'Md. 24'),
       F('Ek-7', 'Statü Değişikliği Teklif Raporu', 'Konaklama eklenecek veya kaldırılacaksa.', 'GM onayı; ilk 3 yıl ve son 1 yıl yapılamaz.', 'Md. 25', (win.find((w) => /Statü/.test(w.t)) || {}).s),
@@ -1190,12 +1190,12 @@
     S.csv = { name: 'parklar', head: ['Park', 'Resmî adı', 'Şeflik', 'Statü', 'Durum', 'İşletmeci', 'VKN/TCKN', 'İhale usulü', 'Alan (ha)', 'İhale tarihi', 'İhale bedeli', 'Sözleşme başı', 'Sözleşme sonu', 'Saha teslimi', 'Kalan yıl', 'Artış esası', 'TÜFE kuralı', 'Kesin teminat', 'Bu yıl kira', 'Tahsil', 'Açık', 'Vadesi geçmiş', 'GZ', 'Uyarılar'],
       rows: P.map((p) => { const o = S.ozBy[p.kisa]; return [p.kisa, p.ad, p.seflik, p.statu, p.durum, p.isletmeci, p.vkn, p.sekil, p.alan, fd(p.ihale_t), p.ihale_b, fd(p.soz_bas), fd(p.soz_bit), fd(p.teslim), o.kalan != null ? r2(o.kalan) : '', p.artis, p.kural, p.kesin, o.kira_yil, o.tahsil, o.acik, o.vgec, o.gz, o.uyari.join(' · ')]; }) };
     return '<div class="pagehead"><div><h1>Orman Parkı Envanteri</h1><p>Bütün parkların kayıtları, işletmecileri ve mali özeti. Ayrıntılar için park adını seçin. Mali sütunlar muhasebe dökümünden otomatik hesaplanır; park bilgilerini yalnız yönetici değiştirebilir.</p></div><button class="btn pri own-only" data-a="parkDuzenle" data-k="">Yeni orman parkı ekle</button></div>' +
-      '<section class="card"><div class="scroll" style="padding-top:8px"><table class="rt" style="min-width:1180px"><thead><tr><th>Park</th><th>Durum</th><th>İşletmeci</th><th>Sözleşme</th><th class="r">Kalan</th><th class="r">Bu yıl kira</th><th class="r">Tahsil edilen</th><th class="r">Açık</th><th class="r">Vadesi geçmiş</th><th>Uyarılar</th><th class="noprint"></th></tr></thead><tbody>' +
-      P.map((p) => { const o = S.ozBy[p.kisa]; return '<tr>' + td('<a class="pk" href="#/park?p=' + encodeURIComponent(p.kisa) + '" data-k="' + esc(p.kisa) + '" data-go="park">' + esc(p.kisa) + '<small>' + esc(p.seflik) + ' · ' + esc(p.statu || '') + '</small></a>', '', 'lead') +
-        td('<span class="' + stCls(p.durum) + '">' + esc(p.durum) + '</span>', 'Durum') + td(esc(p.isletmeci || '—'), 'İşletmeci', 'wide', ' style="white-space:normal;min-width:170px;max-width:240px;font-size:13.5px"') +
-        td(p.soz_bas ? fd(p.soz_bas) + ' – ' + fd(p.soz_bit) : '—', 'Sözleşme', 'n') + td(o.kalan != null ? o.kalan.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' yıl' : '—', 'Kalan', 'r') +
+      '<section class="card"><div class="scroll" style="padding-top:8px"><table class="rt sig-t" style="min-width:900px"><thead><tr><th>Park</th><th>Durum</th><th>İşletmeci</th><th>Sözleşme</th><th class="r">Kalan</th><th class="r">Bu yıl kira</th><th class="r">Tahsil edilen</th><th class="r">Açık</th><th class="r">Vadesi geçmiş</th><th>Uyarılar</th><th class="noprint"></th></tr></thead><tbody>' +
+      P.map((p) => { const o = S.ozBy[p.kisa]; return '<tr>' + td('<a class="pk" href="#/park?p=' + encodeURIComponent(p.kisa) + '" data-k="' + esc(p.kisa) + '" data-go="park">' + esc(p.kisa) + '<small>' + esc([p.seflik, p.statu].filter(Boolean).join(' · ')) + '</small></a>', '', 'lead') +
+        td('<span class="' + stCls(p.durum) + '">' + esc(p.durum) + '</span>', 'Durum') + td(esc(p.isletmeci || '—'), 'İşletmeci', 'wide', ' style="white-space:normal;min-width:130px;max-width:240px;font-size:13.5px"') +
+        td(p.soz_bas ? '<span class="tar">' + fd(p.soz_bas) + ' –</span> <span class="tar">' + fd(p.soz_bit) + '</span>' : '—', 'Sözleşme', 'n') + td(o.kalan != null ? o.kalan.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' yıl' : '—', 'Kalan', 'r') +
         td(o.kira_yil ? tl(o.kira_yil) : '–', 'Bu yıl kira', 'n r') + td(o.tahsil ? tl(o.tahsil) : '–', 'Tahsil', 'n r') + td('<b>' + (o.acik ? tl(o.acik) : '–') + '</b>', 'Açık', 'n r') + td(o.vgec ? tl(o.vgec) : '–', 'Vadesi geçmiş', 'n r ' + (o.vgec ? 'red-t' : 'muted')) +
-        td(o.uyari.length ? o.uyari.map((u) => '<span class="tag2">' + esc(u) + '</span>').join(' ') : '<span class="muted">—</span>', 'Uyarılar', 'wide', ' style="white-space:normal;min-width:190px;max-width:260px"') +
+        td(o.uyari.length ? o.uyari.map((u) => '<span class="tag2">' + esc(u) + '</span>').join(' ') : '<span class="muted">—</span>', 'Uyarılar', 'wide', ' style="white-space:normal;min-width:150px;max-width:260px"') +
         td('<button class="btn sm own-only" data-a="parkDuzenle" data-k="' + esc(p.kisa) + '">Düzenle</button><a class="btn sm view-only" href="#/park?p=' + encodeURIComponent(p.kisa) + '" data-k="' + esc(p.kisa) + '" data-go="park">Aç</a>', '', 'noprint') + '</tr>'; }).join('') +
       '</tbody></table></div></section>';
   };
@@ -1288,7 +1288,13 @@
   AKSIYON.offlineKaydet = () => offlineDurum('SAVE_OFFLINE');
   function islemSecimi() { return OPWorkflows.find((x) => x.id === S.islemTip) || OPWorkflows[0]; }
   function islemKayit(p, w, i) { return ((p.islem_kontrol || {})[w.id] || {})[i.id] || { durum: 'incelenmedi', kaynak: '', not: '' }; }
-  function parkIslemBaglari(p, amenajman = false) { const q = '?p=' + encodeURIComponent(p.kisa); return '<nav class="park-actions noprint" aria-label="Seçili park işlemleri"><span class="context-park">' + esc(p.kisa) + '</span><a class="btn sm" href="#/harita' + q + '">' + svg(IC.map,15) + 'Harita</a>' + (amenajman ? '<a class="btn sm" href="#/harita' + q + '&amp;amenajman=1">Bölme ve meşcere</a>' : '') + '<a class="btn sm" href="#/park' + q + '">Bilgiler ve sözleşme</a><a class="btn sm" href="#/ekler' + q + '">' + svg(IC.file,15) + 'Tebliğ ekleri</a><a class="btn sm" href="#/denetim' + q + '">Denetim ve planlar</a><a class="btn sm" href="#/islem' + q + '">İşlem kontrolü</a><a class="btn sm" href="#/tahakkuk' + q + '">Kira ve tahakkuk</a><a class="btn sm" href="#/bilgi' + q + '">Bilgi notu</a><button class="btn sm own-only" data-a="belgeEkle">Belgeyle güncelle</button><button class="btn sm" data-a="onceDegerler">Önceki değerler</button></nav>'; }
+  // Sayfa bağlantıları ile kayıt değiştiren düğmeler ayrı durur; açık sayfa işaretlenir.
+  function parkIslemBaglari(p, amenajman = false) {
+    const q = '?p=' + encodeURIComponent(p.kisa), l = (yol, ad) => '<a class="pnav" href="#/' + yol + q + '"' + (S.page === yol ? ' aria-current="page"' : '') + '>' + ad + '</a>';
+    return '<nav class="park-actions noprint" aria-label="Seçili park işlemleri"><span class="context-park">' + esc(p.kisa) + '</span><div class="park-nav">' + l('park', 'Bilgiler ve sözleşme') + l('harita', 'Harita') +
+      (amenajman ? '<a class="pnav" href="#/harita' + q + '&amp;amenajman=1">Bölme ve meşcere</a>' : '') + l('tahakkuk', 'Kira ve tahakkuk') + l('denetim', 'Denetim ve planlar') + l('islem', 'İşlem kontrolü') + l('ekler', 'Tebliğ ekleri') + l('bilgi', 'Bilgi notu') + '</div>' +
+      '<div class="park-tools"><button class="btn sm own-only" data-a="belgeEkle">Belgeyle güncelle</button><button class="btn sm" data-a="onceDegerler">Önceki değerler</button></div></nav>';
+  }
   SAYFA.islem = () => {
     const p = S.pBy[S.park], w = islemSecimi(), counts = { incelenmedi: 0, var: 0, yok: 0, uygulanmaz: 0 };
     w.items.forEach((i) => { const c = islemKayit(p, w, i); counts[c.durum] = (counts[c.durum] || 0) + 1; });
@@ -1644,7 +1650,7 @@
       '<div id="henv"></div></section><details class="panel hmap-more"><summary>Plan sürümleri, denetim ve eksikler</summary>' + hPlanPanel(p, g) + kaynakPanel(p) +
       hDenetimPanel(p, g, dn) + hDogrulamaPanel(p, g) + '</details>' +
       '<section class="panel duz-only"><details><summary>Veri güncelleme</summary><p class="muted" style="font-size:13px;line-height:1.45">Yeni onaylı plan ya da revizyon geldiğinde Netcad’den KML/KMZ çıktısını yükleyin. Önceki çizimler silinmez; “Plan ve revizyonlar” listesinde ayrı katman olarak durur, istenirse kaldırılır.</p>' +
-      '<div class="hbtns"><button class="btn sm pri" data-a="haritaYukle">Koordinat / KML yükle</button>' + (p.harita ? '<button class="btn sm red" data-a="haritaSil">Sınırı sil</button>' : '') + '</div></details></section>';
+      '<div class="hbtns"><button class="btn sm pri" data-a="kaynakGuncelle">Ana haritadan güncelle</button><button class="btn sm" data-a="haritaYukle">Tek park KML / koordinat yükle</button>' + (p.harita ? '<button class="btn sm red" data-a="haritaSil">Sınırı sil</button>' : '') + '</div></details></section>';
     hAmenajmanKur(p); hEnvCiz();
   }
   // Kaynak incelemesi onay, saha tespiti veya koordinat yerine geçmez.
@@ -2005,18 +2011,21 @@
     const ky = g.kaynak.find((x) => x.k === s); if (!ky || !confirm((ky.ad || s) + ' dosyasından eklenen ' + g.f.filter((f) => f.s === s).length + ' çizim kaldırılsın mı?')) return;
     const next=JSON.parse(JSON.stringify(S.gyp)), ng=next.parklar[p.kisa]; ng.f = ng.f.filter((f) => f.s !== s); ng.kaynak = ng.kaynak.filter((x) => x.k !== s); ng.planlar = (ng.planlar || []).filter((x) => ng.f.some((f) => f.p === x.id) || x.k !== s);
     try { await gypKaydet(p, 'Harita: ' + p.kisa + ' plan katmanından “' + ky.ad + '” kaldırıldı',next); } catch (e) { toast('Kaydedilemedi: ' + e.message, true); } };
-  async function gypKaydet(p, mesaj, next) {
+  // p tek park veya park listesi olabilir. sonra(): harita dosyası yazıldıktan sonra, veri kaydından önce çalışır.
+  async function gypKaydet(p, mesaj, next, sonra) {
+    const liste = [].concat(p);
     if (S.yerelPaket) throw new Error('Yerel önizleme sırasında harita kaydedilemez.');
     if (!S.owner) { yoneticiGiris(); throw new Error('Kaydetmek için giriş gerekli'); }
     if (!S.gyp || S.gyp.hata || !/^[a-f0-9]{40}$/.test(S.gypSHA || '')) throw new Error('Harita kaynağı doğrulanmadan kayıt yapılamaz. Önce Verileri yenile ile haritayı yeniden açın.');
     if (S.gypSaving || S.saving || S.refreshing) throw new Error('Devam eden kayıt veya yenileme tamamlanınca yeniden deneyin.');
-    const gyp=next||S.gyp, g0 = gyp.parklar[p.kisa]; if (g0) gypHazirla(g0, p.kisa);
+    const gyp=next||S.gyp; liste.forEach((x) => { const g0 = gyp.parklar[x.kisa]; if (g0) gypHazirla(g0, x.kisa); });
     S.gypSaving=true;
     try { const expected=S.gypSHA, sha = await dosyaYaz(CFG.harita, await K.sifrele(gyp, S.pw), mesaj, expected); S.gyp=gyp;S.gypSHA=sha; }
     finally { S.gypSaving=false; }
     const sur = bugun() + '-' + Date.now().toString(36); S.veri.meta.harita_surum = sur; S.gypS = sur; S._hIdx = null;
-    p.harita = p.harita || {}; p.harita.gyp = (S.gyp.parklar[p.kisa] || { f: [] }).f.length;
-    degisti(mesaj, p.kisa); await kaydet();
+    if (sonra) sonra();
+    liste.forEach((x) => { x.harita = x.harita || {}; x.harita.gyp = (S.gyp.parklar[x.kisa] || { f: [] }).f.length; });
+    degisti(mesaj, liste.length === 1 ? liste[0].kisa : undefined); await kaydet();
     return !S.dirty;
   }
   async function hTesisVeriKaydet(p, tesisler, kaynak) {
@@ -2524,7 +2533,7 @@
       '</strong><em>Borç eksi alacak</em></div><div class="kpi"><span>127 döküm bakiyesi</span><strong class="n">' + tl(bal('127')) +
       '</strong><em>Borç eksi alacak</em></div></section>' +
       '<section class="card"><div class="ch"><h2>Yevmiye kayıtları · ' + esc(S.muhAll ? 'Tüm kayıtlar' : S.park) + '</h2><button class="btn sm" data-a="csv">CSV indir</button></div>' + pager +
-      '<div class="scroll"><table class="rt" style="min-width:1180px"><thead><tr><th>Hesap</th><th>Yev.</th><th>Tarih</th><th>Park</th><th>Hesap no</th><th>Vade</th><th>Açıklama</th><th class="r">Borç</th><th class="r">Alacak</th><th>Borç / alacak hs.</th><th class="noprint own-only"></th></tr></thead><tbody>' +
+      '<div class="scroll"><table class="rt sig-t" style="min-width:900px"><thead><tr><th>Hesap</th><th>Yev.</th><th>Tarih</th><th>Park</th><th>Hesap no</th><th>Vade</th><th>Açıklama</th><th class="r">Borç</th><th class="r">Alacak</th><th>Borç / alacak hs.</th><th class="noprint own-only"></th></tr></thead><tbody>' +
       L.slice(first, first + perPage).map((x) => '<tr' + (x.ek ? ' style="background:var(--ambbg)"' : '') + '>' + td('<b>' + x.kaynak + '</b>', '', 'lead') + td(x.yev, 'Yev.', 'n') + td(fd(x.tarih), 'Tarih', 'n') + td(esc(x.park), 'Park', x.park === 'Park dışı' ? 'muted' : '') +
         td(esc(x.hesap), 'Hesap no', 'muted') + td(fd(x.vade), 'Vade', 'n') + td(esc(x.aciklama) + (x.not_ ? '<br><span class="amb-t" style="font-size:12px">' + esc(x.not_) + '</span>' : ''), 'Açıklama', 'wide', ' style="white-space:normal;max-width:380px;font-size:13.5px"') +
         td(x.borc ? tl(x.borc) : '', 'Borç', 'n r') + td(x.alacak ? tl(x.alacak) : '', 'Alacak', 'n r') + td(esc(x.borc_h) + ' / ' + esc(x.alacak_h), 'Hesaplar', 'muted') +
@@ -3030,6 +3039,30 @@
         borc: r2(gv('mk_b', 'number') || 0), alacak: r2(gv('mk_a', 'number') || 0), borc_h: gv('mk_bh') || '', alacak_h: gv('mk_ah') || '', not_: (gv('mk_n') || 'Elle eklendi') + ' ' + fd(bugun()), ek: true });
       modalKapat(); degisti('Muhasebe satırı eklendi'); };
   };
+  async function dokumDosyaOku(f, k) {
+    const buf = await f.arrayBuffer(); let parsed;
+    if (/\.xlsx$/i.test(f.name)) {
+      await betik('vendor/exceljs.min.js'); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); const ws = wb.worksheets[0], M = [];
+      ws.eachRow({ includeEmpty: false }, r => { const a = []; for (let c = 1; c <= 25; c++) { let v = r.getCell(c).value; if (v && typeof v === 'object' && !(v instanceof Date)) v = v.result != null ? v.result : (v.text != null ? v.text : (v.richText ? v.richText.map(t => t.text).join('') : '')); a.push(v); } M.push(a); });
+      parsed = E.dokumSatir(M, k);
+    } else { let txt = new TextDecoder('utf-8').decode(buf); if (txt.includes('\uFFFD')) txt = new TextDecoder('windows-1254').decode(buf); parsed = E.csvOku(txt, k); }
+    if (!parsed.length) throw new Error(f.name + ': muhasebe satırı okunamadı.');
+    return parsed;
+  }
+  function dokumDenetle(R, k) {
+    if (!R.length) throw new Error('Muhasebe satırı okunamadı.');
+    if (R.some(x => (x.hesap || '').split('.')[0] !== k)) throw new Error('Dosyadaki hesap seçilen hesapla uyuşmuyor. 120 ve 127 ayrı aktarılmalıdır.');
+    if (R.some(x => !x.tarih || !Number.isFinite(x.borc) || !Number.isFinite(x.alacak) || x.borc < 0 || x.alacak < 0)) throw new Error('Tarih veya tutar geçersiz.');
+    const keys = new Set();
+    for (const x of R) { const key = E.muhAnahtar(x); if (keys.has(key)) throw new Error('Aynı yevmiye, hesap, vade ve tutarlı satır birden fazla bulundu. Dosyaların çakışmasını inceleyin.'); keys.add(key); }
+  }
+  function dokumUygula(imported, k, dosya, tarih) {
+    const bil = E.muhBirlestir(S.veri.muhasebe, imported, k), ys = imported.map(x => x.tarih).filter(Boolean).sort();
+    S.veri.muhasebe = bil.muhasebe;
+    S.veri.meta.dokumler = (S.veri.meta.dokumler || []).filter(d => d.kaynak !== k).concat([{ kaynak: k, dosya, dokum_tarihi: tarih || null, dokum_not: tarih ? '' : 'Döküm tarihi kaynakta belirtilmedi',
+      ilk_yevmiye: ys[0], son_yevmiye: ys[ys.length - 1], satir: imported.length, yukleme: bugun(), yukleyen: S.kim, mukerrer: bil.mukerrer.length }]);
+    return k + ' dökümü yüklendi: ' + dosya + ', ' + imported.length + ' satır, son yevmiye ' + fd(ys[ys.length - 1]) + (bil.mukerrer.length ? '; ' + bil.mukerrer.length + ' mükerrer elle kayıt çıkarıldı' : '') + (bil.otoDus ? '; karşılığı gelen ' + bil.otoDus + ' program tahakkuku satırı kaldırıldı' : '');
+  }
   AKSIYON.csvYukle = () => {
     if (!S.owner || !yetki('muhasebe')) return;
     modal('Yeni muhasebe dökümü', '<p style="margin:0;line-height:1.5">Aynı hesaba ait bütün dökümleri <b>birlikte</b> seçin. Örneğin 120.99.99.02 ve 120.99.99.05 dosyalarını birlikte yükleyin. Seçilen hesabın eski döküm satırları yenisiyle değişir. Dökümde birebir karşılığı olan elle kayıtlar kaldırılır; diğer elle kayıtlar korunur.</p>' +
@@ -3041,11 +3074,7 @@
     const error = (er) => { rows = null; $('#cvOk').disabled = true; $('#cv_on').textContent = 'Döküm alınamadı: ' + er.message; };
     const preview = (R, names) => {
       const k = gv('cv_k');
-      if (!R.length) throw new Error('Muhasebe satırı okunamadı.');
-      if (R.some(x => (x.hesap || '').split('.')[0] !== k)) throw new Error('Dosyadaki hesap seçilen hesapla uyuşmuyor. 120 ve 127 ayrı aktarılmalıdır.');
-      if (R.some(x => !x.tarih || !Number.isFinite(x.borc) || !Number.isFinite(x.alacak) || x.borc < 0 || x.alacak < 0)) throw new Error('Tarih veya tutar geçersiz.');
-      const keys = new Set();
-      for (const x of R) { const key = E.muhAnahtar(x); if (keys.has(key)) throw new Error('Aynı yevmiye, hesap, vade ve tutarlı satır birden fazla bulundu. Dosyaların çakışmasını inceleyin.'); keys.add(key); }
+      dokumDenetle(R, k);
       rows = R; dosya = names;
       const b = sumOf(rows, x => x.borc - x.alacak), ys = rows.map(x => x.tarih).sort(), bil = E.muhBirlestir(S.veri.muhasebe, rows, k);
       const hs = Array.from(new Set(rows.map(x => x.hesap))).sort().join(', ');
@@ -3063,16 +3092,7 @@
       $('#cv_on').textContent = 'Okunuyor…';
       try {
         const R = [], k = gv('cv_k');
-        for (const f of files) {
-          const buf = await f.arrayBuffer(); let parsed;
-          if (/\.xlsx$/i.test(f.name)) {
-            await betik('vendor/exceljs.min.js'); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); const ws = wb.worksheets[0], M = [];
-            ws.eachRow({ includeEmpty: false }, r => { const a = []; for (let c = 1; c <= 19; c++) { let v = r.getCell(c).value; if (v && typeof v === 'object' && !(v instanceof Date)) v = v.result != null ? v.result : (v.text != null ? v.text : (v.richText ? v.richText.map(t => t.text).join('') : '')); a.push(v); } M.push(a); });
-            parsed = E.dokumSatir(M.slice(1), k);
-          } else { let txt = new TextDecoder('utf-8').decode(buf); if (txt.includes('�')) txt = new TextDecoder('windows-1254').decode(buf); parsed = E.csvOku(txt, k); }
-          if (!parsed.length) throw new Error(f.name + ': muhasebe satırı okunamadı.');
-          R.push(...parsed);
-        }
+        for (const f of files) R.push(...await dokumDosyaOku(f, k));
         if (ticket !== generation) return;
         preview(R, files.map(f => f.name).join(' + '));
       } catch (er) { if (ticket === generation) error(er); }
@@ -3082,13 +3102,113 @@
       const bil = E.muhBirlestir(S.veri.muhasebe, rows, k);
       if (bil.geri && !confirm('Yüklenen döküm programdakinden eski. Yine de yüklensin mi?')) return;
       const imported = rows; rows = null; $('#cvOk').disabled = true;
-      S.veri.muhasebe = bil.muhasebe;
-      const ys = imported.map(x => x.tarih).filter(Boolean).sort();
-      S.veri.meta.dokumler = (S.veri.meta.dokumler || []).filter(d => d.kaynak !== k).concat([{ kaynak: k, dosya, dokum_tarihi: gv('cv_t') || null, dokum_not: gv('cv_t') ? '' : 'Döküm tarihi kaynakta belirtilmedi',
-        ilk_yevmiye: ys[0], son_yevmiye: ys[ys.length - 1], satir: imported.length, yukleme: bugun(), yukleyen: S.kim, mukerrer: bil.mukerrer.length }]);
-      modalKapat(); degisti(k + ' dökümü yüklendi: ' + dosya + ', ' + imported.length + ' satır, son yevmiye ' + fd(ys[ys.length - 1]) + (bil.mukerrer.length ? '; ' + bil.mukerrer.length + ' mükerrer elle kayıt çıkarıldı' : '') + (bil.otoDus ? '; karşılığı gelen ' + bil.otoDus + ' program tahakkuku satırı kaldırıldı' : ''));
+      modalKapat(); degisti(dokumUygula(imported, k, dosya, gv('cv_t')));
     };
   };
+  // ---------- KAYNAKLARI GÜNCELLE: ana harita (KMZ) + muhasebe dökümleri, tek önizleme ve tek kayıt ----------
+  const AH_ESIK = 1; // metre: bunun altındaki sınır farkı yuvarlamadır, kayıt değiştirilmez
+  async function anaHaritaOku(f) {
+    let txt; const buf = await f.arrayBuffer();
+    if (/\.kmz$/i.test(f.name)) { await betik('vendor/jszip.min.js'); const z = await JSZip.loadAsync(buf), kml = z.file('doc.kml') || z.file(/^[^/]+\.kml$/i)[0]; if (!kml) throw Error('KMZ içinde KML dosyası yok.'); txt = await kml.async('string'); } else txt = new TextDecoder('utf-8').decode(buf);
+    const h = OPAna.oku(txt);
+    h.dosya = f.name; h.degisim = f.lastModified ? new Date(f.lastModified).toISOString().slice(0, 10) : ''; h.etiket = h.surum ? h.surum + '. sürüm' : 'sürümü yazmıyor';
+    h.parklar.forEach((p) => {
+      p.f.forEach((x) => { if (x.g === 'A') x.m2 = Math.round((alanHa(x.c) - (x.holes || []).reduce((a, r) => a + alanHa(r), 0)) * 1e5) / 10; });
+      p.alan = p.sinir.length ? r2(p.sinir.reduce((a, r, i) => a + alanHa(r) - (p.sinir_holes[i] || []).reduce((b, q) => b + alanHa(q), 0), 0)) : null;
+      p.dis = p.f.filter((x) => (x.g === 'N' ? [x.c] : x.c).some((q) => !IST(q[0], q[1]))).length + p.sinir.flat().filter((q) => !IST(q[0], q[1])).length;
+      p.sinirSorun = p.sinir.length ? OPGeo.boundaryIssues(p) : ['Sınır poligonu yok'];
+    });
+    return h;
+  }
+  // Bir parkın mevcut kaydı ile ana haritadaki hâli arasındaki fark (yalnız okur).
+  function anaHaritaFark(hp, p, gyp) {
+    const g = gyp.parklar[p.kisa] || { f: [], planlar: [] }, h = p.harita || {}, say = (l, d) => l.filter((x) => x.d === d).length;
+    const eskiPlan = new Set((g.planlar || []).filter((x) => x.durum === 'arsiv' || x.durum === 'bilgi').map((x) => x.id));
+    const eski = (g.f || []).filter((f) => !eskiPlan.has(f.p)), yeni = hp.f.filter((f) => f.p === 'AH');
+    const sap = hp.sinirSorun.length ? null : OPAna.sapma(h.sinir, hp.sinir);
+    const anahtar = (f) => OPGeo.geometryKey(f), var1 = new Set(eski.map(anahtar)), ayni = yeni.filter((f) => var1.has(anahtar(f))).length;
+    return { eski: eski.length, yeni: yeni.length, ayni, M: say(yeni, 'M'), P: say(yeni, 'P') + say(yeni, 'O'), K: say(yeni, 'K'), Y: say(yeni, 'Y'), B: say(yeni, 'B'),
+      sap, sinirDegis: !hp.sinirSorun.length && (sap == null || sap > AH_ESIK), tesisDegis: hp.iptal && !hp.plan ? eski.length > 0 : !!hp.plan && !(eski.length === yeni.length && ayni === yeni.length && (g.planlar || []).some((x) => x.id === 'AH' && x.ad === hp.plan.ad && x.onay === hp.plan.onay)) };
+  }
+  AKSIYON.kaynakGuncelle = () => {
+    const muh = yetki('muhasebe');
+    modal('Kaynakları güncelle', '<p style="margin:0;line-height:1.5"><b>Güncel Ana Harita (KMZ)</b>' + (muh ? ' ve <b>120.99 / 127 dökümlerini</b>' : ' dosyasını') + (muh ? ' birlikte seçebilirsiniz.' : ' seçin.') + ' Dosyalar yalnız bu tarayıcıda okunur. Kaydetmeden önce farklar gösterilir.</p>' +
+      '<div class="f"><label for="kg_f">Dosyalar</label><input class="fld" id="kg_f" type="file" multiple accept="' + (muh ? '.kmz,.kml,.xlsx,.csv' : '.kmz,.kml') + '"></div><div id="kg_on" role="status" aria-live="polite"></div>',
+      '<button class="btn" data-a="kgKapat">Vazgeç</button><button class="btn pri" id="kgOk" disabled>Onayla ve kaydet</button>');
+    const kutu = $('#modal .sheet'); if (kutu) kutu.classList.add('genis');
+    let H = null, D = [], bilet = 0;
+    const secim = () => H ? H.parklar.map((hp, i) => { const e = $('#kgp' + i), c = $('#kgc' + i); return { hp, p: e && S.pBy[e.value], al: !!(c && c.checked) }; }) : [];
+    const denetle = () => {
+      const sec = secim(), al = sec.filter((x) => x.al && x.p), ad = al.map((x) => x.p.kisa), cift = ad.filter((x, i) => ad.indexOf(x) !== i), onay = !$('#kgRisk') || $('#kgRisk').checked;
+      const u = $('#kgUyari'); if (u) u.textContent = cift.length ? 'Aynı park iki kez seçildi: ' + cift.join(', ') : '';
+      $('#kgOk').disabled = !!cift.length || !onay || !(al.length || D.length);
+    };
+    const satir = (hp, i) => {
+      const es = OPAna.esle(hp, S.veri.parks), sel = $('#kgp' + i) ? $('#kgp' + i).value : es.park, p = S.pBy[sel], hata = hp.dis > 0;
+      const fk = p ? anaHaritaFark(hp, p, S.gyp) : null, deg = fk && (fk.sinirDegis || fk.tesisDegis);
+      const n = (x) => x.toLocaleString('tr-TR');
+      return '<tr data-kg="' + i + '"><td class="lead"><label class="kg-sec"><input type="checkbox" id="kgc' + i + '"' + (deg && !hata && es.kesin ? ' checked' : '') + (p && !hata ? '' : ' disabled') + '><b>' + esc(hp.kisa) + '</b></label>' + (hp.iptal ? '<span class="badge b-amb">İptal</span>' : '') + '</td>' +
+        '<td data-l="Sitedeki park"><select class="fld" id="kgp' + i + '" aria-label="' + esc(hp.kisa) + ' için sitedeki park"><option value="">Eşleşme yok</option>' + S.veri.parks.map((x) => '<option' + (x.kisa === sel ? ' selected' : '') + '>' + esc(x.kisa) + '</option>').join('') + '</select>' + (sel && !es.kesin ? '<small class="amb-t">Ad birebir değil; doğruysa işaretleyin.</small>' : '') + '</td>' +
+        '<td data-l="Sınır">' + (hp.alan == null ? '—' : haMetin(hp.alan)) + (fk ? '<small>' + (hp.sinirSorun.length ? '<span class="red-t">' + esc(hp.sinirSorun[0]) + '; sınır alınmaz</span>' : fk.sap == null ? 'Sitede sınır yok; eklenecek' : fk.sinirDegis ? 'Sitede ' + haMetin((p.harita || {}).alan_ha) + ' · en çok ' + fk.sap.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' m fark' : 'Değişmedi') + '</small>' : '') + '</td>' +
+        '<td data-l="Tesis ve plan">' + (hp.plan ? '<span>' + n(fk ? fk.yeni : hp.f.length) + ' çizim</span><small>' + (fk ? fk.M + ' mevcut · ' + fk.P + ' planlanan · ' + fk.K + ' kaldırılacak · ' + fk.Y + ' yol/otopark' + (fk.B ? ' · ' + fk.B + ' diğer' : '') + '<br>Sitede şimdi ' + n(fk.eski) + ' çizim' : '') + '<br>' + esc(hp.plan.ad) + (hp.plan.onay ? ' · onay ' + fd(hp.plan.onay) : ' · <span class="amb-t">onay tarihi yazmıyor</span>') + '</small>' : '<small>' + (hp.iptal ? 'Park iptal; eski plan çizimleri arşive alınır' : 'Ana haritada tesis yok; sitedeki çizimler kalır') + '</small>') + '</td>' +
+        '<td data-l="Sonuç">' + (hata ? '<span class="badge b-no">Koordinat hatası</span>' : !p ? '<span class="badge b-amb">Alınmayacak</span>' : deg ? '<span class="badge b-ok">Değişecek</span>' : '<span class="badge b-gray">Aynı</span>') + (hp.sorun.length ? '<details><summary>' + hp.sorun.length + ' geometri notu</summary><small>' + hp.sorun.slice(0, 40).map(esc).join('<br>') + '</small></details>' : '') + '</td></tr>';
+    };
+    const ciz = () => {
+      let h = '';
+      if (H) {
+        const esl = H.parklar.map((x) => OPAna.esle(x, S.veri.parks).park), yok = S.veri.parks.filter((p) => !esl.includes(p.kisa)).map((p) => p.kisa), once = S.veri.meta.ana_harita;
+        h += '<h4>Harita · ' + esc(H.etiket) + '</h4><p class="hnote">' + H.parklar.length + ' park okundu. ' + (once ? 'Sitede kayıtlı: ' + esc(once.etiket) + ' (' + fd(once.yukleme) + ').' : 'Siteye daha önce ana harita aktarılmamış.') + (once && H.surum && once.surum > H.surum ? ' <b class="red-t">Seçilen dosya sitedekinden eski.</b>' : '') + '</p>' +
+          '<div class="scroll"><table class="rt kg-t"><thead><tr><th>Haritadaki park</th><th>Sitedeki park</th><th>Sınır</th><th>Tesis ve plan</th><th>Sonuç</th></tr></thead><tbody>' + H.parklar.map(satir).join('') + '</tbody></table></div>' +
+          (yok.length ? '<p class="hnote amb-t">Haritada karşılığı bulunmayan site parkları (değişmez): ' + esc(yok.join(', ')) + '</p>' : '') +
+          '<p class="hnote">Eski plan çizimleri silinmez, arşiv katmanına alınır. Önceki sınır “Önceki sınır çizimleri”nde kalır. Tekliflere ve taslak planlara ait çizimler alınmaz. Haritaya alınması, tesisin sahada bulunduğunu kanıtlamaz.</p>';
+      }
+      let risk = false;
+      D.forEach((d) => {
+        const b = E.muhBirlestir(S.veri.muhasebe, d.rows, d.k), ys = d.rows.map((x) => x.tarih).sort(), eski = S.veri.muhasebe.filter((x) => x.kaynak === d.k && !x.ek && !x.oto), alt = (l) => new Set(l.map((x) => x.hesap));
+        const yeniK = new Set(d.rows.map(E.muhAnahtar)), kayip = eski.filter((x) => !yeniK.has(E.muhAnahtar(x))), eksik = [...alt(eski)].filter((x) => !alt(d.rows).has(x)), r1 = b.geri || eksik.length > 0 || kayip.length > 0; risk = risk || r1;
+        h += '<h4>Muhasebe · ' + d.k + '</h4><p class="hnote">' + esc(d.dosya) + '<br><b>' + d.rows.length + '</b> satır (sitede ' + eski.length + ') · ' + fd(ys[0]) + ' – <b>' + fd(ys[ys.length - 1]) + '</b> (sitede ' + (b.eskiSon ? fd(b.eskiSon) : '—') + ') · bakiye <b>' + tl(sumOf(d.rows, (x) => x.borc - x.alacak)) + ' TL</b>' + (b.mukerrer.length ? '<br>Dökümde karşılığı gelen ' + b.mukerrer.length + ' elle kayıt kaldırılacak.' : '') + (b.otoDus ? '<br>Karşılığı gelen ' + b.otoDus + ' program tahakkuku kaldırılacak.' : '') +
+          (b.geri ? '<br><span class="red-t">Döküm sitedekinden eski.</span>' : '') + (eksik.length ? '<br><span class="red-t">Sitede olup bu dosyalarda bulunmayan alt hesap: ' + esc(eksik.join(', ')) + '</span>' : '') + (kayip.length ? '<br><span class="red-t">Sitedeki ' + kayip.length + ' döküm satırı yeni dosyalarda yok; bu satırlar silinir.</span>' : '') + '</p>';
+      });
+      if (risk) h += '<label class="chk"><input type="checkbox" id="kgRisk"> Kırmızı uyarıları inceledim; dökümü yine de değiştir.</label>';
+      $('#kg_on').innerHTML = h + '<p id="kgUyari" class="red-t" role="alert"></p>'; denetle();
+    };
+    $('#kg_on').addEventListener('change', (e) => { const m = /^kgp(\d+)$/.exec(e.target.id || ''); if (m) { const tr = e.target.closest('tr'), i = +m[1]; tr.outerHTML = satir(H.parklar[i], i); const c = $('#kgc' + i); if (c && !c.disabled) c.checked = true; } denetle(); });
+    $('#kg_f').onchange = async (e) => {
+      const files = Array.from(e.target.files || []), t = ++bilet; H = null; D = []; $('#kgOk').disabled = true; if (!files.length) { $('#kg_on').innerHTML = ''; return; }
+      $('#kg_on').innerHTML = '<p><span class="spin"></span> Dosyalar okunuyor…</p>';
+      try {
+        const map = files.filter((f) => /\.km[lz]$/i.test(f.name)), dok = files.filter((f) => /\.(xlsx|csv)$/i.test(f.name));
+        if (map.length > 1) throw Error('Tek harita dosyası seçin.');
+        if (dok.length && !muh) throw Error('Muhasebe dökümü için muhasebe yetkisi gerekiyor.');
+        const hs = {}; for (const f of dok) { const r = await dokumDosyaOku(f, null), ks = [...new Set(r.map((x) => x.kaynak))]; if (ks.length !== 1 || !['120', '127'].includes(ks[0])) throw Error(f.name + ': yalnız 120 veya 127 hesabı içermeli.'); (hs[ks[0]] = hs[ks[0]] || { k: ks[0], rows: [], ad: [] }).rows.push(...r); hs[ks[0]].ad.push(f.name); }
+        const dl = Object.values(hs); dl.forEach((d) => { d.dosya = d.ad.join(' + '); dokumDenetle(d.rows, d.k); });
+        let h = null; if (map.length) { await haritaYukle(); const g = await gypAl(); if (g.hata) throw Error('Sitedeki harita açılamadı. Verileri yenileyip tekrar deneyin.'); h = await anaHaritaOku(map[0]); }
+        if (t !== bilet) return; H = h; D = dl; ciz();
+      } catch (er) { if (t === bilet) { H = null; D = []; $('#kg_on').innerHTML = '<p class="red-t">' + esc(er.message) + '</p>'; } }
+    };
+    $('#kgOk').onclick = async () => {
+      if (!yetki('duzenle') || (D.length && !muh)) return;
+      const al = secim().filter((x) => x.al && x.p), btn = $('#kgOk'); btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+      const veriDegis = () => {
+        const not = []; let sn = 0;
+        al.forEach(({ hp, p }) => { const fk = anaHaritaFarkSinir(hp, p); if (!fk) return; const h = p.harita = p.harita || {}, onayB = (hp.sinirBilgi || []).find((x) => /onaylı plan/i.test(x[0]));
+          sinirKaydiUygula(h, { sinir: hp.sinir, sinir_holes: hp.sinir_holes, alan: hp.alan, crs: 'WGS84 (KML/KMZ)' }, { ad: H.dosya + ' · ' + H.etiket, kapsam: 'Ana haritadaki güncel sınır' + (onayB ? '; dayanağı: ' + onayB[1] : '; dayanak belge teyit gerekli') }); h.kim = S.kim; h.t = bugun(); sn++; });
+        if (al.length) { S.veri.meta.ana_harita = { surum: H.surum, etiket: H.etiket, dosya: H.dosya, dosya_tarihi: H.degisim, yukleme: bugun(), yukleyen: S.kim, parklar: al.map((x) => x.p.kisa) }; not.push('ana harita ' + H.etiket + ': ' + al.length + ' park, ' + sn + ' sınır'); }
+        D.forEach((d) => not.push(dokumUygula(d.rows, d.k, d.dosya, null))); return not;
+      };
+      try {
+        let tam;
+        if (al.length) {
+          const next = JSON.parse(JSON.stringify(S.gyp)), ust = { etiket: H.etiket, dosya: H.dosya, tarih: bugun(), kim: S.kim };
+          al.forEach(({ hp, p }) => { next.parklar[p.kisa] = OPAna.uygula(next.parklar[p.kisa], hp, ust); });
+          tam = await gypKaydet(al.map((x) => x.p), 'Kaynaklar güncellendi: ana harita ' + H.etiket + ' (' + al.length + ' park)' + (D.length ? ' ve ' + D.map((d) => d.k).join(', ') + ' dökümü' : ''), next, veriDegis);
+        } else { degisti(veriDegis().join(' · ')); await kaydet(); tam = !S.dirty; }
+        modalKapat(); toast(tam ? 'Kaynaklar güncellendi ve kaydedildi.' : 'Değişiklikler ekranda; sunucuya kaydedilemedi. “Değişiklikleri kaydet” ile yeniden deneyin.', !tam);
+      } catch (er) { const u = $('#kgUyari'); if (u) u.textContent = 'Kaydedilemedi: ' + er.message; toast('Kaydedilemedi: ' + er.message, true); if ($('#kgOk')) { btn.textContent = 'Onayla ve kaydet'; denetle(); } }
+    };
+  };
+  const anaHaritaFarkSinir = (hp, p) => { if (hp.sinirSorun.length) return false; const s = OPAna.sapma((p.harita || {}).sinir, hp.sinir); return s == null || s > AH_ESIK; };
+  AKSIYON.kgKapat = () => modalKapat();
   // gerektiğinde dış betik yükle (vendor klasöründen)
   const BETIK = {};
   function betik(src) { if (!BETIK[src]) BETIK[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error(src + ' yüklenemedi')); document.head.appendChild(e); }); return BETIK[src]; }
@@ -4433,7 +4553,7 @@
       '<div class="kpi"><span>Tahakkuk edilmiş</span><strong class="n">' + (say('tamam') + say('fark') + say('oto')) + '</strong><em>' + say('fark') + ' parkta hesapla döküm arasında fark</em></div>' +
       '<div class="kpi"><span>Dökümde tahakkuku tespit edilemeyen</span><strong class="n" style="color:' + (say('bekliyor') ? 'var(--red)' : 'var(--ink)') + '">' + say('bekliyor') + '</strong><em>' + (Y > y0 ? say('plan') + ' park hesaplandı, zamanı gelmedi' : (say('kapsam') ? say('kapsam') + ' parkta döküm tarihi kapsamıyor' : '120 son yevmiye ' + fd(E.dokumSon(S.veri)['120']))) + '</em></div>' +
       '<div class="kpi"><span>Hesap bekleyen</span><strong class="n">' + (say('tufe') + say('yilbasi') + say('esas')) + '</strong><em>' + say('yilbasi') + ' yılbaşını · ' + say('tufe') + ' TÜFE’yi · ' + say('esas') + ' belgeli esas bedeli bekliyor' + '</em></div></section>' +
-      '<section class="card"><div class="ch"><h2>' + Y + ' tahakkuk cetveli</h2><div class="hbtns noprint"><button class="btn sm pri" data-a="tExcel">Cetveli Excel indir</button><button class="btn sm" data-a="tTalimat">Hesap dökümü (yazdır)</button></div></div><div class="scroll"><table class="rt" style="min-width:1180px"><thead><tr><th>Park</th><th>Dönem</th><th>TÜFE</th><th class="r">Yıllık kira</th><th class="r">Ağaç. / KDV</th><th>Taksitler</th><th class="r">Muhasebe</th><th>Durum</th><th class="noprint"></th></tr></thead><tbody>' +
+      '<section class="card"><div class="ch"><h2>' + Y + ' tahakkuk cetveli</h2><div class="hbtns noprint"><button class="btn sm pri" data-a="tExcel">Cetveli Excel indir</button><button class="btn sm" data-a="tTalimat">Hesap dökümü (yazdır)</button></div></div><div class="scroll"><table class="rt sig-t" style="min-width:900px"><thead><tr><th>Park</th><th>Dönem</th><th>TÜFE</th><th class="r">Yıllık kira</th><th class="r">Ağaç. / KDV</th><th>Taksitler</th><th class="r">Muhasebe</th><th>Durum</th><th class="noprint"></th></tr></thead><tbody>' +
       L.map(satir).join('') + '</tbody></table></div><p class="muted" style="margin:10px 22px 16px;font-size:13.5px">“Tahakkuk et” kayıtları programın muhasebe defterine işlenir; muhasebe dökümü yüklendiğinde aynı park ve yılın gerçek tahakkuku gelirse program kaydı kendiliğinden devreden çıkar. İşlenmiş tahakkuk, sonradan değişen oranlardan etkilenmez.</p></section>';
   };
   AKSIYON.tExcel = async () => {
