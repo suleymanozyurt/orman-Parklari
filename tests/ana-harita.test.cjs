@@ -27,6 +27,16 @@ test('ana harita: klasör kodları duruma çevrilir, etiket noktası ikinci tesi
  assert.equal(yeni[0].t,'Giriş kontrol ünitesi');assert.deepEqual(yeni[0].b,[['Kod','M1'],['Ölçü','4 x 6 m'],['Açıklama','Bir · İki']]);assert.deepEqual(yeni[0].c[0],[41.1004,28.9004]);
  assert.deepEqual(p.plan,{id:'AH',ad:'1. Revize GYP',onay_metni:'OGM onayı 04.02.2019',onay:'2019-02-04',durum:'guncel'});assert.deepEqual(p.onceki,[{id:'AHF1',ad:'İlk plan 2009',n:1}]);assert.equal(h.parklar[1].plan,null);
 }finally{dom.window.close();}});
+test('ana harita: 45. sürüm klasör adları okunur; eski plan arşive, taslak ve tanınmayan klasör bildirilir',()=>{const {dom,A}=ortam();try{
+ const p=duz(A.oku(belge(kl('S Orman İşletme Şefliği',kl('Yeni Konaklamasız Orman Parkı',sinir()+
+  kl('02 – YENİ PLAN (geçerli) · II. Revize GYP (Bölge Müdürü onayı 15.12.2026)',kl('A · Mevcut – sahada bulunmalı (1)',pm('M1 Büfe',nok(28.901,41.101))))+kl('03 – YENİ PLAN paftası (geçerli planın görüntüsü)','')+
+  kl('05 – ESKİ PLAN (GEÇERSİZ) · 1. Revize GYP (OGM onayı 04.02.2019)',kl('Tesisler (1)',pm('M1 Eski büfe',nok(28.902,41.102))))+
+  kl('06 – TASLAK PLAN (ONAYSIZ) · 2026 çizimi (1)',pm('Taslak',nok(28.903,41.103)))+kl('07 – Başka',pm('Bilinmeyen',nok(28.904,41.104)))))))).parklar[0];
+ assert.deepEqual(p.plan,{id:'AH',ad:'II. Revize GYP',onay_metni:'Bölge Müdürü onayı 15.12.2026',onay:'2026-12-15',durum:'guncel'});
+ assert.deepEqual(p.onceki,[{id:'AHF1',ad:'1. Revize GYP (OGM onayı 04.02.2019)',n:1}]);assert.deepEqual(p.f.map(f=>[f.p,f.ad,f.d]),[['AH','M1','M'],['AHF1','M1','B']]);
+ assert.deepEqual(p.alinmayan,[{ad:'06 – TASLAK PLAN (ONAYSIZ) · 2026 çizimi',n:1,taslak:true},{ad:'07 – Başka',n:1,taslak:false}]);
+ const k=A.plan('02 – MEVCUT TESİSLER (2024 paftası) · onaylı planlar 2014 + 27.03.2017 – paftaları elde yok');assert.equal(k.ad,'MEVCUT TESİSLER (2024 paftası) · onaylı planlar 2014 + 27.03.2017 – paftaları elde yok');assert.equal(k.durum,'belirsiz');
+}finally{dom.window.close();}});
 test('ana harita: onay tarihi yazmayan plan güncel sayılmaz',()=>{const {dom,A}=ortam();try{assert.equal(A.plan('02 – Tesisler · 2. Revize GYP (onaylı) (12)').durum,'belirsiz');assert.equal(A.plan('02 – Tesisler · 2. Revize GYP (onaylı)').onay,'');}finally{dom.window.close();}});
 test('ana harita: bozuk koordinat ve kendini kesen dış hat bildirilir, sessizce düzeltilmez',()=>{const {dom,A}=ortam();try{
  const kel='28.9,41.1,0 28.901,41.101,0 28.901,41.1,0 28.9,41.101,0 28.9,41.1,0';

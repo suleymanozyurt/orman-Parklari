@@ -1,7 +1,7 @@
 /* Orman Parkları — uygulama (görüntüleyici + yönetici). Sayfalar: genel, park, alacaklar, hesap, denetim, ekler, parklar, zincir, muhasebe, veriler */
 (function () {
   'use strict';
-  const BUILD = { version: '74', date: '22.12.2026' };
+  const BUILD = { version: '75', date: '22.12.2026' };
   const CFG = { owner: 'suleymanozyurt', repo: 'orman-Parklari', branch: 'main', veri: 'data/veri.enc', oran: 'data/oranlar.json', teblig: 'data/teblig.enc', ekler: 'data/ekler.enc', yonetici: 'data/yonetici.enc', kullanicilar: 'data/kullanicilar.enc', harita: 'data/harita.enc' };
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -3195,10 +3195,12 @@
       const es = OPAna.esle(hp, S.veri.parks), sel = $('#kgp' + i) ? $('#kgp' + i).value : es.park, p = S.pBy[sel], hata = hp.dis > 0;
       const fk = p ? anaHaritaFark(hp, p, S.gyp) : null, deg = fk && (fk.sinirDegis || fk.tesisDegis);
       const n = (x) => x.toLocaleString('tr-TR');
+      const ekNot = hp.onceki.map((x) => '<br>Eski plan (arşive): ' + esc(x.ad) + ' · ' + n(x.n) + ' çizim').join('') + hp.alinmayan.map((x) => '<br><span class="' + (x.taslak ? 'amb-t' : 'red-t') + '">' + (x.taslak ? 'Onaysız, alınmaz: ' : 'Tanınmayan klasör, alınmaz: ') + esc(x.ad) + ' · ' + n(x.n) + ' çizim</span>').join('') +
+        (hp.plan && hp.plan.onay && p && p.gyp_onay !== hp.plan.onay ? '<br><span class="amb-t">Park kartında GYP onayı ' + (p.gyp_onay ? fd(p.gyp_onay) : 'boş') + '; kart değişmez, ayrıca denetleyin.</span>' : '');
       return '<tr data-kg="' + i + '"><td class="lead"><label class="kg-sec"><input type="checkbox" id="kgc' + i + '"' + (deg && !hata && sel ? ' checked' : '') + (p && !hata ? '' : ' disabled') + '><b>' + esc(hp.kisa) + '</b></label>' + (hp.iptal ? '<span class="badge b-amb">İptal</span>' : '') + '</td>' +
         '<td data-l="Sitedeki park"><select class="fld" id="kgp' + i + '" aria-label="' + esc(hp.kisa) + ' için sitedeki park"><option value="">Eşleşme yok</option>' + S.veri.parks.map((x) => '<option' + (x.kisa === sel ? ' selected' : '') + '>' + esc(x.kisa) + '</option>').join('') + '</select>' + (sel && !es.kesin ? '<small class="amb-t">Ad birebir değil; yanlışsa işareti kaldırın.</small>' : '') + '</td>' +
         '<td data-l="Sınır">' + (hp.alan == null ? '—' : haMetin(hp.alan)) + (fk ? '<small>' + (hp.sinirSorun.length ? '<span class="red-t">' + esc(hp.sinirSorun[0]) + '; sınır alınmaz</span>' : fk.sap == null ? 'Sitede sınır yok; eklenecek' : fk.sinirDegis ? 'Sitede ' + haMetin((p.harita || {}).alan_ha) + ' · en çok ' + fk.sap.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' m fark' : 'Değişmedi') + '</small>' : '') + '</td>' +
-        '<td data-l="Tesis ve plan">' + (hp.plan ? '<span>' + n(fk ? fk.yeni : hp.f.length) + ' çizim</span><small>' + (fk ? fk.M + ' mevcut · ' + fk.P + ' planlanan · ' + fk.K + ' kaldırılacak · ' + fk.Y + ' yol/otopark' + (fk.B ? ' · ' + fk.B + ' diğer' : '') + '<br>Sitede şimdi ' + n(fk.eski) + ' çizim' : '') + '<br>' + esc(hp.plan.ad) + (hp.plan.onay ? ' · onay ' + fd(hp.plan.onay) : ' · <span class="amb-t">onay tarihi yazmıyor</span>') + '</small>' : '<small>' + (hp.iptal ? 'Park iptal; eski plan çizimleri arşive alınır' : 'Ana haritada tesis yok; sitedeki çizimler kalır') + '</small>') + '</td>' +
+        '<td data-l="Tesis ve plan">' + (hp.plan ? '<span>' + n(fk ? fk.yeni : hp.f.length) + ' çizim</span><small>' + (fk ? fk.M + ' mevcut · ' + fk.P + ' planlanan · ' + fk.K + ' kaldırılacak · ' + fk.Y + ' yol/otopark' + (fk.B ? ' · ' + fk.B + ' diğer' : '') + '<br>Sitede şimdi ' + n(fk.eski) + ' çizim' : '') + '<br>' + esc(hp.plan.ad) + (hp.plan.onay ? ' · onay ' + fd(hp.plan.onay) : ' · <span class="amb-t">onay tarihi yazmıyor</span>') + ekNot + '</small>' : '<small>' + (hp.iptal ? 'Park iptal; eski plan çizimleri arşive alınır' : 'Ana haritada tesis yok; sitedeki çizimler kalır') + ekNot + '</small>') + '</td>' +
         '<td data-l="Sonuç">' + (hata ? '<span class="badge b-no">Koordinat hatası</span>' : !p ? '<span class="badge b-amb">Alınmayacak</span>' : deg ? '<span class="badge b-ok">Değişecek</span>' : '<span class="badge b-gray">Aynı</span>') + (hp.sorun.length ? '<details><summary>' + hp.sorun.length + ' geometri notu</summary><small>' + hp.sorun.slice(0, 40).map(esc).join('<br>') + '</small></details>' : '') + '</td></tr>';
     };
     const ciz = () => {
