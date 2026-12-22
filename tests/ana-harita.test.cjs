@@ -60,6 +60,12 @@ test('ana harita: uygulama eski planı arşive alır, bilgi katmanını korur, t
  const iptal=duz(A.uygula(g0,{iptal:true,plan:null,onceki:[],f:[]},ust));assert.equal(iptal.planlar[0].durum,'arsiv');assert.equal(iptal.f.length,2);
  assert.deepEqual(duz(A.uygula(g0,{plan:null,onceki:[],f:[]},ust)),g0);
 }finally{dom.window.close();}});
+test('ana harita: sınır klasöründeki sahipli arazi park sınırına katılmaz, delik korunur',()=>{const {dom,A}=ortam();try{
+ const ic=kare(28.904,41.104,.001),dis=kare(28.9,41.1,.01),delikli='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+dis+'</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>'+ic+'</coordinates></LinearRing></innerBoundaryIs></Polygon>';
+ const x=belge(kl('Deneme Orman İşletme Şefliği',kl('Örnek Konaklamasız Orman Parkı',kl('01 – Güncel Sınır',kl('Park sınırı',pm('X – sınır',ciz(dis)))+pm('X – güncel sınır (dolgulu)',delikli)+kl('Saha içindeki sahipli arazi – orman parkı DIŞI (1)',pm('Sahipli arazi A – park dışı',pol(ic)))))));
+ const p=duz(A.oku(x)).parklar[0];assert.equal(p.sinir.length,1);assert.equal(p.sinir_holes[0].length,1);assert.deepEqual(p.sinir[0][0],[41.1,28.9]);
+ assert.deepEqual(p.sorun,['Sınır: Saha içindeki sahipli arazi – orman parkı DIŞI sınıra katılmadı (1 çizim).']);
+}finally{dom.window.close();}});
 test('sınır sapması metre olarak iki yönlü ölçülür',()=>{const {dom,A}=ortam();try{
  const a=[[[41,29],[41,29.01],[41.01,29.01],[41.01,29]]],b=JSON.parse(JSON.stringify(a));assert.equal(A.sapma(a,b),0);assert.equal(A.sapma(null,b),null);
  b[0][2]=[41.0101,29.01];const s=A.sapma(a,b);assert.ok(s>10&&s<12,String(s));

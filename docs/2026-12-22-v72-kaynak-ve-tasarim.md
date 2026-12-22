@@ -32,3 +32,6 @@
 - Ana haritanın 45. sürümdeki klasör adları okunur: “02 – YENİ PLAN (geçerli)”, “05 – ESKİ PLAN (GEÇERSİZ)”, “06 – TASLAK”. Önceki düzen de okunmaya devam eder.
 - Eski planlar arşive alınır. Taslak ve tanınmayan klasörler alınmaz, önizlemede adı ve çizim sayısıyla yazılır.
 - Haritadaki plan onayı park kartındaki GYP onayından farklıysa önizlemede uyarı çıkar; kart kendiliğinden değişmez.
+
+## v76
+- “01 – Güncel Sınır” içindeki “sahipli arazi – orman parkı DIŞI” klasörü park sınırına katılmaz; önizlemede not olarak yazılır. Önceki sürüm bu parçaları ikinci bir sınır poligonu sayıyordu.
