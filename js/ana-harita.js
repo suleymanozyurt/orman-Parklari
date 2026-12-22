@@ -20,7 +20,7 @@
   };
   // "1. Revize GYP (OGM onayı 04.02.2019)" → ad + onay. Onay tarihi yazmıyorsa plan "güncel" sayılmaz.
   A.plan = function (klasor) {
-    const ham = sayisiz(klasor).replace(/^02\s*[–-]\s*Tesisler\s*·?\s*/, '').trim();
+    const ham = sayisiz(klasor).replace(/^02\s*[–-]\s*(?:(?:Tesisler|YENİ PLAN\s*\([^()]*\))\s*·?\s*)?/, '').trim();
     const m = ham.match(/^(.*\S)\s*\(([^()]*)\)$/), ad = m ? m[1] : ham, onay = m ? m[2].trim() : '';
     const t = onay.match(/(\d{2})\.(\d{2})\.(\d{4})/);
     return { ad: ad || 'Plan adı belirtilmemiş', onay_metni: onay, onay: t ? t[3] + '-' + t[2] + '-' + t[1] : '', durum: t ? 'guncel' : 'belirsiz' };
@@ -100,7 +100,7 @@
     const parklar = [];
     cocuk(doc, 'Folder').forEach((sf) => cocuk(sf, 'Folder').forEach((pf) => {
       const alt = cocuk(pf, 'Folder'), sinirK = alt.find((x) => /^01\s*[–-]/.test(adi(x))); if (!sinirK) return;
-      const ad = adi(pf), p = { ad, kisa: ad.replace(/\s*[–-]\s*İPTAL.*$/, '').replace(/\s+Konaklama(?:lı|sız)\s+Orman Parkı.*$/, '').trim(), seflik: adi(sf).replace(/\s+Orman İşletme Şefliği$/, ''), iptal: /İPTAL/.test(ad), sinir: [], sinir_holes: [], sinirBilgi: [], plan: null, onceki: [], f: [], kayit: 0, atlanan: 0, sorun: [] };
+      const ad = adi(pf), p = { ad, kisa: ad.replace(/\s*[–-]\s*İPTAL.*$/, '').replace(/\s+Konaklama(?:lı|sız)\s+Orman Parkı.*$/, '').trim(), seflik: adi(sf).replace(/\s+Orman İşletme Şefliği$/, ''), iptal: /İPTAL/.test(ad), sinir: [], sinir_holes: [], sinirBilgi: [], plan: null, onceki: [], alinmayan: [], f: [], kayit: 0, atlanan: 0, sorun: [] };
       const sorun = (m) => p.sorun.push('Sınır: ' + m);
       altKayit(sinirK).forEach((pm) => { poligonlar(pm, sorun).forEach((x) => { if (x.c.length > 2) { p.sinir.push(x.c); p.sinir_holes.push(x.holes); } }); if (!p.sinirBilgi.length) p.sinirBilgi = bilgi(pm); });
       const tk = alt.find((x) => /^02\s*[–-]/.test(adi(x)));
@@ -110,10 +110,14 @@
         p.plan = Object.assign({ id: 'AH' }, A.plan(adi(tk)));
         p.f = tesisler(tk, 'AH', true, p); p.tesisKayit = p.kayit;
       }
-      alt.filter((x) => /^F\s*·/.test(adi(x))).forEach((x, i) => {
-        const id = 'AHF' + (i + 1), ham = sayisiz(adi(x)).replace(/^F\s*·\s*Önceki plan\s*\(GEÇERSİZ\)\s*:?\s*/i, '').replace(/\s*[–-]\s*karşılaştırma\s*$/i, '').trim();
+      // 44. sürüme kadar “F · Önceki plan (GEÇERSİZ): …”, sonrasında “05 – ESKİ PLAN (GEÇERSİZ) · …”.
+      const eskiPlan = (x) => /^(?:F\s*·|\d\d\s*[–-]\s*ESKİ PLAN)/.test(adi(x));
+      alt.filter(eskiPlan).forEach((x, i) => {
+        const id = 'AHF' + (i + 1), ham = sayisiz(adi(x)).replace(/^(?:F\s*·\s*Önceki plan|\d\d\s*[–-]\s*ESKİ PLAN)\s*\(GEÇERSİZ\)\s*[:·]?\s*/, '').replace(/\s*[–-]\s*karşılaştırma\s*$/i, '').trim();
         const f = tesisler(x, id, false, p); p.onceki.push({ id, ad: ham || 'Önceki plan', n: f.length }); p.f = p.f.concat(f);
       });
+      // Alınmayan çizimli klasör sessizce geçilmez; ad düzeni yeniden değişirse önizlemede görünür.
+      alt.filter((x) => x !== sinirK && x !== tk && !eskiPlan(x)).forEach((x) => { const n = altKayit(x).length; if (n) p.alinmayan.push({ ad: sayisiz(adi(x)), n, taslak: /TASLAK|ONAYSIZ/.test(adi(x)) }); });
       parklar.push(p);
     }));
     if (!parklar.length) throw new Error('Dosyada “01 – Güncel Sınır” klasörlü park bulunamadı. “Güncel Ana Harita” dosyasını seçin.');

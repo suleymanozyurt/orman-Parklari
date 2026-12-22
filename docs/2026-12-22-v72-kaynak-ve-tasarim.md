@@ -27,3 +27,8 @@
 - `#/guncelle` bağlantısı yönetici girişini, ardından güncelleme penceresini açar.
 - “Klasörden kendisi bulsun”: seçilen ana klasörde en yeni ana harita ve en yeni tarihli klasördeki 120/127 dökümleri bulunur. Klasör izni yalnız o tarayıcıda hatırlanır.
 - Adı birebir olmayan eşleşmeler işaretli gelir ve uyarı notuyla gösterilir; kayıt yine onayla yapılır.
+
+## v75
+- Ana haritanın 45. sürümdeki klasör adları okunur: “02 – YENİ PLAN (geçerli)”, “05 – ESKİ PLAN (GEÇERSİZ)”, “06 – TASLAK”. Önceki düzen de okunmaya devam eder.
+- Eski planlar arşive alınır. Taslak ve tanınmayan klasörler alınmaz, önizlemede adı ve çizim sayısıyla yazılır.
+- Haritadaki plan onayı park kartındaki GYP onayından farklıysa önizlemede uyarı çıkar; kart kendiliğinden değişmez.
