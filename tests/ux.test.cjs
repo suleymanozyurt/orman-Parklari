@@ -817,8 +817,16 @@ test('kaynak güncelleme yetki ister; 120 ve 127 dökümünü birlikte tanır, o
   w.TextDecoder=TextDecoder;const d=w.document,dosya=(ad,txt)=>({name:ad,arrayBuffer:async()=>new TextEncoder().encode(txt).buffer});
   assert.equal(a.GEREK.kaynakGuncelle,'duzenle');
   a.S.owner=true;a.S.rol={duzenle:true,muhasebe:true};a.S.veri.muhasebe=[{kaynak:'120',yev:900,tarih:'2026-02-01',hesap:'120.99.99.02',vkn:'1',musteri:'Eski',vade:'2026-02-01',borc:5,alacak:0,borc_h:'',alacak_h:'',ek:false}];
-  const once=JSON.stringify(a.S.veri.muhasebe);a.AKSIYON.kaynakGuncelle();
-  await d.querySelector('#kg_f').onchange({target:{files:[dosya('a.csv',accountingCSV()),dosya('b.csv',accountingCSV('127.01.03','7,00','13'))]}});
+  const once=JSON.stringify(a.S.veri.muhasebe);let yazabilir=false;
+  w.AbortSignal=AbortSignal;w.fetch=async()=>({ok:yazabilir,status:yazabilir?200:401,headers:{get:()=>null},json:async()=>yazabilir?{permissions:{push:true}}:{message:'Bad credentials'}});
+  const bekle=()=>new Promise(r=>setTimeout(r,20));a.S.token='deneme';a.S.authAdmin=true;
+  a.AKSIYON.kaynakGuncelle();await bekle();await d.querySelector('#kg_f').onchange({target:{files:[dosya('b.csv',accountingCSV('127.01.03','7,00','13'))]}});
+  assert.match(d.querySelector('#kg_bag').textContent,/Sunucuya kayıt kapalı.*süresi dolmuş/);assert.equal(d.querySelector('#kgOk').disabled,true);
+  yazabilir=true;a.S.rol={duzenle:true,muhasebe:true};await d.querySelector('#kgBag').onclick();assert.equal(d.querySelector('#kg_bag').textContent,'');assert.equal(d.querySelector('#kgOk').disabled,false);
+  a.AKSIYON.kaynakGuncelle();await bekle();
+  // Ayrı klasörlerden ardışık seçim öncekini silmez.
+  await d.querySelector('#kg_f').onchange({target:{files:[dosya('a.csv',accountingCSV())]}});await d.querySelector('#kg_f').onchange({target:{files:[dosya('b.csv',accountingCSV('127.01.03','7,00','13'))]}});
+  assert.equal(d.querySelectorAll('.kg-dosya li').length,2);
   const metin=d.querySelector('#kg_on').textContent;assert.match(metin,/Muhasebe · 120/);assert.match(metin,/Muhasebe · 127/);assert.match(metin,/Sitedeki 1 döküm satırı yeni dosyalarda yok/);
   assert.equal(JSON.stringify(a.S.veri.muhasebe),once);assert.equal(a.S.dirty,0);assert.equal(d.querySelector('#kgOk').disabled,true);
   d.querySelector('#kgRisk').checked=true;d.querySelector('#kg_on').dispatchEvent(new w.Event('change'));assert.equal(d.querySelector('#kgOk').disabled,false);

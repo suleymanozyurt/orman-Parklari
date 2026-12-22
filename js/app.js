@@ -1,7 +1,7 @@
 /* Orman Parkları — uygulama (görüntüleyici + yönetici). Sayfalar: genel, park, alacaklar, hesap, denetim, ekler, parklar, zincir, muhasebe, veriler */
 (function () {
   'use strict';
-  const BUILD = { version: '72', date: '22.12.2026' };
+  const BUILD = { version: '73', date: '22.12.2026' };
   const CFG = { owner: 'suleymanozyurt', repo: 'orman-Parklari', branch: 'main', veri: 'data/veri.enc', oran: 'data/oranlar.json', teblig: 'data/teblig.enc', ekler: 'data/ekler.enc', yonetici: 'data/yonetici.enc', kullanicilar: 'data/kullanicilar.enc', harita: 'data/harita.enc' };
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -304,7 +304,10 @@
     const r = await fetch('https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + path, Object.assign({}, opt, {
       headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + S.token, 'X-GitHub-Api-Version': '2022-11-28' }, opt.headers || {}) }));
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((j && j.message) || ('GitHub ' + r.status));
+    if (!r.ok) {
+      if (r.status === 401) { S.writeStatus = { ok: false, status: 401, reason: 'Kayıtlı yazma anahtarı geçersiz veya süresi dolmuş.' }; kabukDurum(); }
+      throw Object.assign(new Error(r.status === 401 ? 'Yazma anahtarı geçersiz veya süresi dolmuş. Anahtarı yenileyin.' : (j && j.message) || ('GitHub ' + r.status)), { status: r.status });
+    }
     return j;
   }
   async function yazmaAnahtariniDenetle(token) {
@@ -347,7 +350,7 @@
     fDuzenle: 'duzenle', fSifirla: 'duzenle', haritaYukle: 'duzenle', hTesisEkle: 'duzenle', haritaSil: 'duzenle', gypSil: 'duzenle', planDuz: 'duzenle', islemDuzenle: 'duzenle', kaynakIncele: 'duzenle',
     csvYukle: 'muhasebe', kayitEkle: 'muhasebe', kayitSil: 'muhasebe', tahsilat: 'muhasebe', tahakkuk: 'muhasebe', tEt: 'muhasebe', tEtP: 'muhasebe', tGeri: 'muhasebe', vadeDuz: 'muhasebe', vadeSil: 'muhasebe',
     gzGir: 'yonetim', gzSil: 'yonetim', tufeGir: 'yonetim', sifreDegis: 'yonetim', yPwDegis: 'yonetim', anahtarYenile: 'yonetim', yedekYukle: 'yonetim', kulEkle: 'yonetim', kulDuz: 'yonetim', kulSil: 'yonetim', driveIncele: 'yonetim' };
-  async function shaAl(yol) { try { return (await gh('/contents/' + yol + '?ref=' + CFG.branch, { cache: 'no-store' })).sha; } catch (e) { return null; } }
+  async function shaAl(yol) { try { return (await gh('/contents/' + yol + '?ref=' + CFG.branch, { cache: 'no-store' })).sha; } catch (e) { if (e.status === 404) return null; throw e; } }
   async function dosyaYaz(yol, txt, mesaj, beklenenSHA) {
     const sha = await shaAl(yol);
     if (beklenenSHA !== undefined && sha !== beklenenSHA) throw new Error('Harita verisi sunucuda değişti veya güncel sürüm doğrulanamadı. Hiçbir dosyanın üzerine yazılmadı; Verileri yenile ile güncel sürümü alın.');
@@ -739,6 +742,10 @@
   function banners() {
     const ds = E.dokumSon(S.veri), son = sonTufeAyi();
     let h = '<details class="freshness noprint"><summary><span class="freshness-dot"></span><b>Veri kapsamı</b><span>120: ' + fd(ds['120']) + ' · 127: ' + fd(ds['127']) + ' · TÜFE: ' + (son ? AY[son[1]-1] + ' ' + son[0] : '—') + ' · Harita: ' + (S.veri.meta.ana_harita ? esc(S.veri.meta.ana_harita.etiket) + ' (' + fd(S.veri.meta.ana_harita.yukleme) + ')' : 'ana harita aktarılmadı') + '</span><small>Ayrıntılar</small></summary><div>' + dokumNotu() + '<p>Drive kaynak karşılaştırması: ' + esc(S.veri.meta.drive_kontrol?.tarih ? fd(S.veri.meta.drive_kontrol.tarih) : 'Kayıt yok') + '. Bu tarih muhasebe döküm tarihi değildir.</p><p>Program sürümü v' + BUILD.version + ' (' + BUILD.date + '). Kaynakla eşleşme, muhasebe dökümünün bugüne ait olduğu anlamına gelmez.</p><button class="btn sm" data-a="yenile">Kaynakları yeniden kontrol et</button></div></details>';
+    const sonY = [ds['120'], ds['127']].filter(Boolean).sort().slice(-1)[0], gunF = sonY ? Math.round((Date.parse(bugun()) - Date.parse(sonY)) / 864e5) : null, eskiler = [];
+    if (gunF == null || gunF > 30) eskiler.push('Muhasebe dökümü ' + (sonY ? fd(sonY) + ' tarihinde kalıyor (' + gunF + ' gün önce)' : 'yok'));
+    if (!S.veri.meta.ana_harita) eskiler.push('Güncel ana harita henüz siteye kaydedilmedi');
+    if (eskiler.length) h += '<div class="banner noprint" id="eskiVeri">' + svg(IC.clock, 18, 2) + '<div><b>Veriler güncel değil.</b> ' + eskiler.map(esc).join('. ') + '.' + (yetki('duzenle') ? ' <button class="btn sm pri" data-a="kaynakGuncelle">Kaynakları güncelle</button>' : '') + '</div></div>';
     if (tufeGecikti()) { const s = sonTufeAyi(); h += '<div class="banner noprint">' + svg(IC.clock, 18, 2) + '<div><b>TÜFE güncellemesi bekleniyor.</b> Elde en son ' + (s ? AY[s[1] - 1] + ' ' + s[0] : '—') + ' verisi var. Otomatik güncelleme günde bir kez TÜİK’ten denenir' + (S.oran.tufe.durum ? ' (' + esc(S.oran.tufe.durum) + ')' : '') + '. Kira hesapları bu aya kadar doğrudur.</div></div>'; }
     if (S.esl.uyarilar.length) h += '<div class="banner">' + svg(IC.check, 18, 2) + '<div><b>Muhasebe eşleştirme uyarısı:</b> ' + S.esl.uyarilar.map(esc).join(' · ') + '</div></div>';
     return h;
@@ -3132,16 +3139,25 @@
   }
   AKSIYON.kaynakGuncelle = () => {
     const muh = yetki('muhasebe');
-    modal('Kaynakları güncelle', '<p style="margin:0;line-height:1.5"><b>Güncel Ana Harita (KMZ)</b>' + (muh ? ' ve <b>120.99 / 127 dökümlerini</b>' : ' dosyasını') + (muh ? ' birlikte seçebilirsiniz.' : ' seçin.') + ' Dosyalar yalnız bu tarayıcıda okunur. Kaydetmeden önce farklar gösterilir.</p>' +
-      '<div class="f"><label for="kg_f">Dosyalar</label><input class="fld" id="kg_f" type="file" multiple accept="' + (muh ? '.kmz,.kml,.xlsx,.csv' : '.kmz,.kml') + '"></div><div id="kg_on" role="status" aria-live="polite"></div>',
-      '<button class="btn" data-a="kgKapat">Vazgeç</button><button class="btn pri" id="kgOk" disabled>Onayla ve kaydet</button>');
+    modal('Kaynakları güncelle', '<p style="margin:0;line-height:1.5"><b>Güncel Ana Harita (KMZ)</b>' + (muh ? ' ve <b>120.99 / 127 dökümlerini</b>' : ' dosyasını') + (muh ? ' seçin; dosyalar ayrı klasörlerdeyse sırayla ekleyin.' : ' seçin.') + ' Dosyalar yalnız bu tarayıcıda okunur. Kaydetmeden önce farklar gösterilir.</p>' +
+      '<div class="f"><label for="kg_f">Dosyalar</label><input class="fld" id="kg_f" type="file" multiple accept="' + (muh ? '.kmz,.kml,.xlsx,.csv' : '.kmz,.kml') + '"></div><div id="kg_bag" role="alert"></div><div id="kg_sec"></div><div id="kg_on" role="status" aria-live="polite"></div>',
+      '<p id="kgDurum" class="kg-durum" role="status"></p><button class="btn" data-a="kgKapat">Vazgeç</button><button class="btn pri" id="kgOk" disabled>Onayla ve kaydet</button>');
     const kutu = $('#modal .sheet'); if (kutu) kutu.classList.add('genis');
-    let H = null, D = [], bilet = 0;
+    let H = null, D = [], bilet = 0, bagli = null;
+    const secili = new Map();
+    const bagDenetle = async () => {
+      bagli = null; const ok = await yetkiKontrol(true); if (!$('#kg_bag')) return; bagli = ok; kabukDurum();
+      $('#kg_bag').innerHTML = ok ? '' : '<div class="alert red"><div><b>Sunucuya kayıt kapalı.</b> ' + esc(S.writeStatus?.reason || 'Yazma bağlantısı doğrulanamadı.') + ' Önce bunu düzeltin; aksi hâlde yüklenen dosyalar siteye işlenmez.<div class="frow"><button class="btn sm pri" data-a="kurulum" data-m="yenile">Anahtarı yenile</button><button class="btn sm" id="kgBag">Yeniden denetle</button></div></div></div>';
+      if (!ok) $('#kgBag').onclick = bagDenetle;
+      denetle();
+    };
     const secim = () => H ? H.parklar.map((hp, i) => { const e = $('#kgp' + i), c = $('#kgc' + i); return { hp, p: e && S.pBy[e.value], al: !!(c && c.checked) }; }) : [];
     const denetle = () => {
       const sec = secim(), al = sec.filter((x) => x.al && x.p), ad = al.map((x) => x.p.kisa), cift = ad.filter((x, i) => ad.indexOf(x) !== i), onay = !$('#kgRisk') || $('#kgRisk').checked;
       const u = $('#kgUyari'); if (u) u.textContent = cift.length ? 'Aynı park iki kez seçildi: ' + cift.join(', ') : '';
-      $('#kgOk').disabled = !!cift.length || !onay || !(al.length || D.length);
+      const engel = bagli === false ? 'Sunucuya kayıt kapalı; önce anahtarı yenileyin.' : bagli == null ? 'Kayıt bağlantısı denetleniyor…' : !(H || D.length) ? '' : cift.length ? 'Aynı park iki kez seçildi.' : !(al.length || D.length) ? 'İşaretli değişiklik yok.' : !onay ? 'Kırmızı uyarıları onaylayın.' : '';
+      $('#kgDurum').textContent = engel || (al.length || D.length ? 'Henüz kaydedilmedi. Kaydetmek için düğmeye basın.' : '');
+      $('#kgOk').disabled = !!engel || !(al.length || D.length);
     };
     const satir = (hp, i) => {
       const es = OPAna.esle(hp, S.veri.parks), sel = $('#kgp' + i) ? $('#kgp' + i).value : es.park, p = S.pBy[sel], hata = hp.dis > 0;
@@ -3174,18 +3190,26 @@
     };
     $('#kg_on').addEventListener('change', (e) => { const m = /^kgp(\d+)$/.exec(e.target.id || ''); if (m) { const tr = e.target.closest('tr'), i = +m[1]; tr.outerHTML = satir(H.parklar[i], i); const c = $('#kgc' + i); if (c && !c.disabled) c.checked = true; } denetle(); });
     $('#kg_f').onchange = async (e) => {
-      const files = Array.from(e.target.files || []), t = ++bilet; H = null; D = []; $('#kgOk').disabled = true; if (!files.length) { $('#kg_on').innerHTML = ''; return; }
+      const yeni = Array.from(e.target.files || []); e.target.value = '';
+      yeni.forEach((f) => { const harita = /\.km[lz]$/i.test(f.name); secili.set(harita ? 'harita' : f.name, f); });
+      await seciliOku();
+    };
+    const seciliOku = async () => {
+      const files = [...secili.values()], t = ++bilet; H = null; D = []; $('#kgOk').disabled = true;
+      $('#kg_sec').innerHTML = files.length ? '<ul class="kg-dosya">' + [...secili].map(([k, f]) => '<li><span>' + esc(f.name) + '</span><button type="button" class="btn sm" data-kgsil="' + esc(k) + '" aria-label="' + esc(f.name) + ' dosyasını çıkar">Çıkar</button></li>').join('') + '</ul>' : '';
+      if (!files.length) { $('#kg_on').innerHTML = ''; denetle(); return; }
       $('#kg_on').innerHTML = '<p><span class="spin"></span> Dosyalar okunuyor…</p>';
       try {
         const map = files.filter((f) => /\.km[lz]$/i.test(f.name)), dok = files.filter((f) => /\.(xlsx|csv)$/i.test(f.name));
-        if (map.length > 1) throw Error('Tek harita dosyası seçin.');
         if (dok.length && !muh) throw Error('Muhasebe dökümü için muhasebe yetkisi gerekiyor.');
         const hs = {}; for (const f of dok) { const r = await dokumDosyaOku(f, null), ks = [...new Set(r.map((x) => x.kaynak))]; if (ks.length !== 1 || !['120', '127'].includes(ks[0])) throw Error(f.name + ': yalnız 120 veya 127 hesabı içermeli.'); (hs[ks[0]] = hs[ks[0]] || { k: ks[0], rows: [], ad: [] }).rows.push(...r); hs[ks[0]].ad.push(f.name); }
         const dl = Object.values(hs); dl.forEach((d) => { d.dosya = d.ad.join(' + '); dokumDenetle(d.rows, d.k); });
         let h = null; if (map.length) { await haritaYukle(); const g = await gypAl(); if (g.hata) throw Error('Sitedeki harita açılamadı. Verileri yenileyip tekrar deneyin.'); h = await anaHaritaOku(map[0]); }
         if (t !== bilet) return; H = h; D = dl; ciz();
-      } catch (er) { if (t === bilet) { H = null; D = []; $('#kg_on').innerHTML = '<p class="red-t">' + esc(er.message) + '</p>'; } }
+      } catch (er) { if (t === bilet) { H = null; D = []; $('#kg_on').innerHTML = '<p class="red-t">' + esc(er.message) + '</p>'; denetle(); } }
     };
+    $('#kg_sec').onclick = (e) => { const b = e.target.closest('[data-kgsil]'); if (b) { secili.delete(b.dataset.kgsil); seciliOku(); } };
+    denetle(); void bagDenetle();
     $('#kgOk').onclick = async () => {
       if (!yetki('duzenle') || (D.length && !muh)) return;
       const al = secim().filter((x) => x.al && x.p), btn = $('#kgOk'); btn.disabled = true; btn.textContent = 'Kaydediliyor…';
@@ -3203,7 +3227,11 @@
           al.forEach(({ hp, p }) => { next.parklar[p.kisa] = OPAna.uygula(next.parklar[p.kisa], hp, ust); });
           tam = await gypKaydet(al.map((x) => x.p), 'Kaynaklar güncellendi: ana harita ' + H.etiket + ' (' + al.length + ' park)' + (D.length ? ' ve ' + D.map((d) => d.k).join(', ') + ' dökümü' : ''), next, veriDegis);
         } else { degisti(veriDegis().join(' · ')); await kaydet(); tam = !S.dirty; }
-        modalKapat(); toast(tam ? 'Kaynaklar güncellendi ve kaydedildi.' : 'Değişiklikler ekranda; sunucuya kaydedilemedi. “Değişiklikleri kaydet” ile yeniden deneyin.', !tam);
+        const ds = E.dokumSon(S.veri);
+        modal(tam ? 'Siteye kaydedildi' : 'Kayıt tamamlanmadı', tam
+          ? '<p><b>Yeni veriler sunucuda.</b> Siteyi açan herkes görecek.</p>' + (al.length ? '<div class="kv"><span>Harita</span><span>' + esc(H.etiket) + ' · ' + al.length + ' park</span></div>' : '') + D.map((x) => '<div class="kv"><span>' + x.k + ' dökümü</span><span>' + x.rows.length + ' satır · son yevmiye ' + fd(ds[x.k]) + '</span></div>').join('')
+          : '<p class="red-t"><b>Muhasebe ve sınır kaydı sunucuya yazılamadı.</b> Değişiklikler yalnız bu ekranda duruyor; sayfayı kapatmayın. “Değişiklikleri kaydet” ile yeniden deneyin.</p>',
+          '<button class="btn pri" data-a="kgKapat">Tamam</button>');
       } catch (er) { const u = $('#kgUyari'); if (u) u.textContent = 'Kaydedilemedi: ' + er.message; toast('Kaydedilemedi: ' + er.message, true); if ($('#kgOk')) { btn.textContent = 'Onayla ve kaydet'; denetle(); } }
     };
   };
