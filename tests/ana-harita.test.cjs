@@ -89,3 +89,13 @@ test('yalnız arşivdeki eski planı değişen park değişmiş sayılır',()=>{
  assert.equal(A.arsivDegisti(g,{plan,f:[y]}),true);
  assert.equal(A.arsivDegisti(g,{plan:null,f:[]}),false);
 }finally{dom.window.close();}});
+
+test('çizimi aynı, yalnız kart bilgisi veya durumu değişen tesis fark sayılır',()=>{const {dom,A}=ortam();try{
+ const x=ornek(),hp=A.oku(x).parklar[0],ust={etiket:'46. sürüm',dosya:'a.kmz',tarih:'2026-12-22',kim:'T'},g=duz(A.uygula({},hp,ust));
+ assert.equal(A.kartDegisen(g,hp),0);assert.equal(A.kartDegisen({f:[]},hp),0);
+ assert.equal(A.kartDegisen(g,A.oku(x.replace('4 x 6 m','5 x 6 m')).parklar[0]),1);
+ const alt=x.replace('<Folder><name>A · Mevcut – sahada bulunmalı (2)</name>','<Folder><name>A · Mevcut – sahada bulunmalı (2)</name><Folder><name>ÖNCE BUNA BAK (1)</name>').replace('</Folder><Folder><name>B ·','</Folder></Folder><Folder><name>B ·');
+ const yeni=A.oku(alt).parklar[0];assert.equal(A.kartDegisen(g,yeni),2);assert.deepEqual(duz(yeni.f.filter(f=>f.p==='AH').slice(0,2).map(f=>f.d)),['M','M']);
+ assert.equal(A.kartDegisen(g,A.oku(x.replace('C · Kaldırılacak','A · Mevcut kalan')).parklar[0]),1);
+ assert.equal(A.arsivDegisti(g,yeni),false);
+}finally{dom.window.close();}});

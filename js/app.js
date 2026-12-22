@@ -3136,7 +3136,7 @@
     const eski = (g.f || []).filter((f) => !eskiPlan.has(f.p)), yeni = hp.f.filter((f) => f.p === 'AH');
     const sap = hp.sinirSorun.length ? null : OPAna.sapma(h.sinir, hp.sinir);
     const anahtar = (f) => OPGeo.geometryKey(f), var1 = new Set(eski.map(anahtar)), ayni = yeni.filter((f) => var1.has(anahtar(f))).length;
-    return { eski: eski.length, yeni: yeni.length, ayni, arsivDegis: OPAna.arsivDegisti(g, hp), M: say(yeni, 'M'), P: say(yeni, 'P') + say(yeni, 'O'), K: say(yeni, 'K'), Y: say(yeni, 'Y'), B: say(yeni, 'B'),
+    return { eski: eski.length, yeni: yeni.length, ayni, arsivDegis: OPAna.arsivDegisti(g, hp), kart: OPAna.kartDegisen(g, hp), M: say(yeni, 'M'), P: say(yeni, 'P') + say(yeni, 'O'), K: say(yeni, 'K'), Y: say(yeni, 'Y'), B: say(yeni, 'B'),
       sap, sinirDegis: !hp.sinirSorun.length && (sap == null || sap > AH_ESIK), tesisDegis: hp.iptal && !hp.plan ? eski.length > 0 : !!hp.plan && !(eski.length === yeni.length && ayni === yeni.length && (g.planlar || []).some((x) => x.id === 'AH' && x.ad === hp.plan.ad && x.onay === hp.plan.onay)) };
   }
   // Seçilen klasör tutamacı yalnız bu tarayıcıda saklanır; dosya içeriği saklanmaz.
@@ -3193,7 +3193,7 @@
     };
     const satir = (hp, i) => {
       const es = OPAna.esle(hp, S.veri.parks), sel = $('#kgp' + i) ? $('#kgp' + i).value : es.park, p = S.pBy[sel], hata = hp.dis > 0;
-      const fk = p ? anaHaritaFark(hp, p, S.gyp) : null, deg = fk && (fk.sinirDegis || fk.tesisDegis || fk.arsivDegis);
+      const fk = p ? anaHaritaFark(hp, p, S.gyp) : null, deg = fk && (fk.sinirDegis || fk.tesisDegis || fk.arsivDegis || fk.kart > 0);
       const n = (x) => x.toLocaleString('tr-TR');
       const ekNot = hp.onceki.map((x) => '<br>Eski plan (arşive): ' + esc(x.ad) + ' · ' + n(x.n) + ' çizim').join('') + hp.alinmayan.map((x) => '<br><span class="' + (x.taslak ? 'amb-t' : 'red-t') + '">' + (x.taslak ? 'Onaysız, alınmaz: ' : 'Tanınmayan klasör, alınmaz: ') + esc(x.ad) + ' · ' + n(x.n) + ' çizim</span>').join('') +
         (hp.plan && hp.plan.onay && p && p.gyp_onay !== hp.plan.onay ? '<br><span class="amb-t">Park kartında GYP onayı ' + (p.gyp_onay ? fd(p.gyp_onay) : 'boş') + '; kart değişmez, ayrıca denetleyin.</span>' : '');
@@ -3201,7 +3201,7 @@
         '<td data-l="Sitedeki park"><select class="fld" id="kgp' + i + '" aria-label="' + esc(hp.kisa) + ' için sitedeki park"><option value="">Eşleşme yok</option>' + S.veri.parks.map((x) => '<option' + (x.kisa === sel ? ' selected' : '') + '>' + esc(x.kisa) + '</option>').join('') + '</select>' + (sel && !es.kesin ? '<small class="amb-t">Ad birebir değil; yanlışsa işareti kaldırın.</small>' : '') + '</td>' +
         '<td data-l="Sınır">' + (hp.alan == null ? '—' : haMetin(hp.alan)) + (fk ? '<small>' + (hp.sinirSorun.length ? '<span class="red-t">' + esc(hp.sinirSorun[0]) + '; sınır alınmaz</span>' : fk.sap == null ? 'Sitede sınır yok; eklenecek' : fk.sinirDegis ? 'Sitede ' + haMetin((p.harita || {}).alan_ha) + ' · en çok ' + fk.sap.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' m fark' : 'Değişmedi') + '</small>' : '') + '</td>' +
         '<td data-l="Tesis ve plan">' + (hp.plan ? '<span>' + n(fk ? fk.yeni : hp.f.length) + ' çizim</span><small>' + (fk ? fk.M + ' mevcut · ' + fk.P + ' planlanan · ' + fk.K + ' kaldırılacak · ' + fk.Y + ' yol/otopark' + (fk.B ? ' · ' + fk.B + ' diğer' : '') + '<br>Sitede şimdi ' + n(fk.eski) + ' çizim' : '') + '<br>' + esc(hp.plan.ad) + (hp.plan.onay ? ' · onay ' + fd(hp.plan.onay) : ' · <span class="amb-t">onay tarihi yazmıyor</span>') + ekNot + '</small>' : '<small>' + (hp.iptal ? 'Park iptal; eski plan çizimleri arşive alınır' : 'Ana haritada tesis yok; sitedeki çizimler kalır') + ekNot + '</small>') + '</td>' +
-        '<td data-l="Sonuç">' + (hata ? '<span class="badge b-no">Koordinat hatası</span>' : !p ? '<span class="badge b-amb">Alınmayacak</span>' : deg ? '<span class="badge b-ok">Değişecek</span>' + (fk.sinirDegis || fk.tesisDegis ? '' : '<small>Yalnız arşivdeki eski plan</small>') : '<span class="badge b-gray">Aynı</span>') + (hp.sorun.length ? '<details><summary>' + hp.sorun.length + ' geometri notu</summary><small>' + hp.sorun.slice(0, 40).map(esc).join('<br>') + '</small></details>' : '') + '</td></tr>';
+        '<td data-l="Sonuç">' + (hata ? '<span class="badge b-no">Koordinat hatası</span>' : !p ? '<span class="badge b-amb">Alınmayacak</span>' : deg ? '<span class="badge b-ok">Değişecek</span>' + (fk.sinirDegis || fk.tesisDegis || !fk.arsivDegis ? '' : '<small>Arşivdeki eski plan</small>') + (fk.kart ? '<small>' + n(fk.kart) + ' tesisin kart bilgisi</small>' : '') : '<span class="badge b-gray">Aynı</span>') + (hp.sorun.length ? '<details><summary>' + hp.sorun.length + ' geometri notu</summary><small>' + hp.sorun.slice(0, 40).map(esc).join('<br>') + '</small></details>' : '') + '</td></tr>';
     };
     const ciz = () => {
       let h = '';
