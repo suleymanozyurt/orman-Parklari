@@ -552,9 +552,23 @@
       else cur += ch;
     }
     if (cur !== '' || row.length) { row.push(cur); M.push(row); }
-    return E.dokumSatir(M.slice(1), hesap);
+    return E.dokumSatir(M, hesap);
   };
-  // Döküm satırları (CSV ya da Excel'den okunan tablo; sütun sırası muhasebe sisteminin 120.99/127 dökümüyle aynı)
+  // Döküm satırları (CSV ya da Excel'den okunan tablo). Sütunlar başlık adından bulunur; muhasebe çıktısının
+  // sütun sayısı değişse de (19 sütunlu “Birim Adı”lı ve 18 sütunlu düzen) alanlar kaymaz. Başlık yoksa eski sıra kullanılır.
+  const DOKUM_SUTUN = { yev: 'yevmiye no', tarih: 'yevmiye tarihi', hesap: 'hesap no', vkn: 'vergi no', musteri: 'musteri adi', vade: 'vade tarihi', neden: 'nedeni', aciklama: 'aciklama', borc: 'borc', alacak: 'alacak', borc_h: 'borc hesaplar', alacak_h: 'alacak hesaplar' };
+  const DOKUM_ESKI = { yev: 2, tarih: 3, hesap: 5, vkn: 6, musteri: 7, vade: 8, neden: 12, aciklama: 13, borc: 14, alacak: 15, borc_h: 17, alacak_h: 18 };
+  E.dokumBaslik = function (M) {
+    const ad = (v) => String(v == null ? '' : v).toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+    for (let i = 0; i < Math.min(M.length, 15); i++) {
+      const h = (M[i] || []).map(ad); if (!h.includes('yevmiye no') || !h.includes('hesap no')) continue;
+      const C = {}, eksik = []; Object.keys(DOKUM_SUTUN).forEach((k) => { const n = h.indexOf(DOKUM_SUTUN[k]); if (n < 0) eksik.push(k); else C[k] = n; });
+      const sart = ['tarih', 'vkn', 'vade', 'aciklama', 'borc', 'alacak', 'borc_h', 'alacak_h'].filter((k) => eksik.includes(k));
+      if (sart.length) throw new Error('Dökümde gerekli sütun yok: ' + sart.map((k) => ({ tarih: 'Yevmiye Tarihi', vkn: 'Vergi No', vade: 'Vade Tarihi', aciklama: 'Açıklama', borc: 'Borç', alacak: 'Alacak', borc_h: 'Borç Hesaplar', alacak_h: 'Alacak Hesaplar' })[k]).join(', ') + '. Muhasebe dökümünü bütün sütunlarıyla alın.');
+      return { satir: i, C };
+    }
+    return null;
+  };
   E.dokumSatir = function (M, hesap) {
     const s = (v) => (v == null ? '' : String(v)).trim();
     const num = (v) => { if (typeof v === 'number') return r2(v); v = s(v); return v ? r2(parseFloat(v.replace(/\./g, '').replace(',', '.'))) : 0; };
@@ -562,14 +576,15 @@
       if (v instanceof Date) return iso(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
       if (typeof v === 'number') { const t = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5); return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
       v = s(v); if (!v) return null; if (/^\d{4}-\d\d-\d\d/.test(v)) return v.slice(0, 10);
-      const [d, m, y] = v.split(/[./]/); return y ? iso(+y, +m, +d) : null;
+      const [d, m, y] = v.split(/\s/)[0].split(/[./]/); return y ? iso(+y, +m, +d) : null;
     };
-    const out = [];
-    for (const x of M) {
-      if (!x || x.length < 17 || !s(x[2]) || isNaN(parseInt(s(x[2]), 10))) continue;
-      out.push({ kaynak: hesap, yev: parseInt(s(x[2]), 10), tarih: dte(x[3]), hesap: s(x[5]), vkn: s(x[6]), musteri: s(x[7]), vade: dte(x[8]),
-        neden: s(x[12]), aciklama: s(x[13]).split(/\s+/).filter(Boolean).join(' '), borc: num(x[14]), alacak: num(x[15]),
-        borc_h: s(x[17]), alacak_h: s(x[18]), not_: '', ek: false });
+    const out = [], bas = E.dokumBaslik(M), C = bas ? bas.C : DOKUM_ESKI, enaz = bas ? 3 : 17;
+    for (const x of bas ? M.slice(bas.satir + 1) : M) {
+      if (!x || x.length < enaz || !s(x[C.yev]) || isNaN(parseInt(s(x[C.yev]), 10))) continue;
+      const hs = s(x[C.hesap]);
+      out.push({ kaynak: hesap || hs.split('.')[0], yev: parseInt(s(x[C.yev]), 10), tarih: dte(x[C.tarih]), hesap: hs, vkn: s(x[C.vkn]), musteri: s(x[C.musteri]), vade: dte(x[C.vade]),
+        neden: s(x[C.neden]), aciklama: s(x[C.aciklama]).split(/\s+/).filter(Boolean).join(' '), borc: num(x[C.borc]), alacak: num(x[C.alacak]),
+        borc_h: s(x[C.borc_h]), alacak_h: s(x[C.alacak_h]), not_: '', ek: false });
     }
     return out;
   };
