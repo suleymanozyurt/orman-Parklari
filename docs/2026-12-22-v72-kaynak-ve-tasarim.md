@@ -15,3 +15,10 @@
 
 ## Tasarım
 - `tasarim-v72.css` son yüklenen dosyadır ve yalnız ekranı etkiler; resmî form ve rapor baskısı değişmez.
+
+## v73
+- Pencere açılırken sunucuya yazma bağlantısı denetlenir. Kapalıysa nedeni ve “Anahtarı yenile” düğmesi gösterilir, kayıt düğmesi kapalı kalır.
+- Süresi dolmuş anahtar artık “harita sunucuda değişti” diye bildirilmez.
+- Ayrı klasörlerdeki dosyalar sırayla eklenebilir; önceki seçim silinmez.
+- Kayıt sonunda sunucuya yazılan sürüm, satır ve son yevmiye ayrı ekranda gösterilir.
+- Döküm 30 günden eskiyse veya ana harita aktarılmamışsa Genel Durum'da uyarı çıkar.
