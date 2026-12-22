@@ -40,3 +40,6 @@
 - Telefonda Genel Durum'daki borç tutarı metnin altına iner, kesilmez. Hesaplama tabloları kendi içinde kayar; park dosyasındaki uzun durum etiketi satıra bölünür.
 - Yalnız arşivdeki eski planı değişen park artık “Aynı” sayılmaz, “Değişecek” olarak işaretli gelir (47. sürümde Kayabaşı).
 - Statüsü boş parkta Ek-2 satırına “undefined” yazılmaz.
+
+## v78
+- Çizimi aynı kalıp yalnız adı, durumu, klasörü veya kart bilgisi değişen tesis de fark sayılır; park “Değişecek” olarak işaretli gelir ve tesis sayısı yazılır. Önceki sürüm böyle parkı “Aynı” gösterip atlıyordu (48. sürümde İmrahor ve Göktürk).

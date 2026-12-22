@@ -161,6 +161,15 @@
     return k.length !== Object.keys(b).length || k.some((x) => a[x] !== b[x]);
   };
 
+  // Çizimi aynı kalıp adı, durumu, klasörü veya kart bilgisi değişen tesis sayısı. Yalnız önceki ana harita aktarımıyla karşılaştırılır.
+  A.kartDegisen = function (g, hp) {
+    const ah = (l) => (l || []).filter((x) => /^AH/.test(x.p || '')), eski = ah((g || {}).f), m = new Map();
+    if (!hp.plan || !eski.length) return 0;
+    const cizim = (x) => x.p + '|' + root.OPGeo.geometryKey(x), kart = (x) => JSON.stringify([cizim(x), x.ad, x.t, x.d, x.k, x.b || []]);
+    const yer = new Set(eski.map(cizim)); eski.forEach((x) => { const k = kart(x); m.set(k, (m.get(k) || 0) + 1); });
+    return ah(hp.f).filter((x) => { const k = kart(x), n = m.get(k) || 0; if (n) { m.set(k, n - 1); return false; } return yer.has(cizim(x)); }).length;
+  };
+
   // Yeni park harita kaydı. Elle girilen (bilgi) katmanlar kalır; eski plan çizimleri silinmez, arşive alınır; önceki ana harita aktarımı yenisiyle değişir.
   A.uygula = function (g0, hp, ust) {
     const g = JSON.parse(JSON.stringify(g0 || {})); g.kaynak = g.kaynak || []; g.f = g.f || []; g.planlar = g.planlar || []; g.not = g.not || [];
