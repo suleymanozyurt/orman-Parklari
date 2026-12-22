@@ -22,3 +22,8 @@
 - Ayrı klasörlerdeki dosyalar sırayla eklenebilir; önceki seçim silinmez.
 - Kayıt sonunda sunucuya yazılan sürüm, satır ve son yevmiye ayrı ekranda gösterilir.
 - Döküm 30 günden eskiyse veya ana harita aktarılmamışsa Genel Durum'da uyarı çıkar.
+
+## v74
+- `#/guncelle` bağlantısı yönetici girişini, ardından güncelleme penceresini açar.
+- “Klasörden kendisi bulsun”: seçilen ana klasörde en yeni ana harita ve en yeni tarihli klasördeki 120/127 dökümleri bulunur. Klasör izni yalnız o tarayıcıda hatırlanır.
+- Adı birebir olmayan eşleşmeler işaretli gelir ve uyarı notuyla gösterilir; kayıt yine onayla yapılır.

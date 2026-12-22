@@ -834,3 +834,15 @@ test('kaynak güncelleme yetki ister; 120 ve 127 dökümünü birlikte tanır, o
   a.S.rol={duzenle:true};a.AKSIYON.kaynakGuncelle();await d.querySelector('#kg_f').onchange({target:{files:[dosya('a.csv',accountingCSV())]}});assert.match(d.querySelector('#kg_on').textContent,/muhasebe yetkisi/);
  }finally{dom.window.close();}
 });
+test('klasörden en yeni dökümler ve güncel ana harita bulunur; eski sürüm klasörüne girilmez',async()=>{
+ const {dom,w,a}=preparedApp();try{
+  w.TextDecoder=TextDecoder;w.AbortSignal=AbortSignal;w.fetch=async()=>({ok:true,status:200,headers:{get:()=>null},json:async()=>({permissions:{push:true}})});
+  a.S.owner=true;a.S.authAdmin=true;a.S.token='deneme';a.S.rol={duzenle:true,muhasebe:true};const d=w.document,girilen=[];
+  const dosya=(name,txt)=>({kind:'file',name,getFile:async()=>({name,lastModified:1,arrayBuffer:async()=>new TextEncoder().encode(txt).buffer})});
+  const dizin=(name,ic)=>({kind:'directory',name,requestPermission:async()=>'granted',async*values(){girilen.push(name);yield*ic;}});
+  w.showDirectoryPicker=async()=>dizin('Kök',[dizin('Eski ve ara sürümler',[dosya('Güncel Ana Harita.kmz','x')]),dizin('Kişisel',[]),dizin('2026',[dizin('Mesire muhasebe',[dizin('22.10.2026',[dosya('127 eski.csv','x')]),dizin('04.12.2026',[dosya('120.99 yeni.csv',accountingCSV()),dosya('127 yeni.csv',accountingCSV('127.01.03','7,00','13'))])])])]);
+  a.AKSIYON.kaynakGuncelle();await d.querySelector('#kgKlasor').onclick();
+  assert.deepEqual([...d.querySelectorAll('.kg-dosya li span')].map(x=>x.textContent),['120.99 yeni.csv','127 yeni.csv']);
+  assert.equal(girilen.includes('Eski ve ara sürümler'),false);assert.equal(girilen.includes('Kişisel'),false);assert.match(d.querySelector('#kg_on').textContent,/Muhasebe · 120.*Muhasebe · 127/);assert.equal(a.S.dirty,0);
+ }finally{dom.window.close();}
+});
