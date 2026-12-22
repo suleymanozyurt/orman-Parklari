@@ -1,7 +1,7 @@
 /* Orman Parkları — uygulama (görüntüleyici + yönetici). Sayfalar: genel, park, alacaklar, hesap, denetim, ekler, parklar, zincir, muhasebe, veriler */
 (function () {
   'use strict';
-  const BUILD = { version: '73', date: '22.12.2026' };
+  const BUILD = { version: '74', date: '22.12.2026' };
   const CFG = { owner: 'suleymanozyurt', repo: 'orman-Parklari', branch: 'main', veri: 'data/veri.enc', oran: 'data/oranlar.json', teblig: 'data/teblig.enc', ekler: 'data/ekler.enc', yonetici: 'data/yonetici.enc', kullanicilar: 'data/kullanicilar.enc', harita: 'data/harita.enc' };
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -577,6 +577,7 @@
     if (id === 'tahakkuk' && query.has('y')) S.tY = +query.get('y');
     modalKapat(); sayfaCiz(); window.scrollTo(0, 0);
     if (id === 'park' && query.get('gecmis') === '1') AKSIYON.onceDegerler();
+    if (id === 'guncelle') { history.replaceState(null, '', '#/genel'); guncelleAc(); }
   }
   function icerigeGec(e) {
     e.preventDefault();
@@ -2682,7 +2683,7 @@
       '<details class="login-help"><summary>Giriş yardımı ve anahtar yenileme</summary><p class="muted">Erişim parolası görüntüleme, yönetici parolası düzenleme içindir. Doğru parola ile giriş, yazma anahtarı geçersiz olsa da açılır; sunucuya kayıt için anahtar yenilenmelidir.</p><a href="#" data-a="kulGirisAc">Kişisel hesap</a> · <a href="#" data-a="kurulum" data-m="yenile">Anahtarı yenile</a></details>',
       '<button class="btn" id="yCancel">Vazgeç</button><button class="btn pri" id="yOk">Giriş yap</button>');
     const field = $('#ypw'), error = $('#yerr'), button = $('#yOk'), keep = $('#ykeep'), sheet = $('#modal .sheet'); let busy = false;
-    $('#yCancel').onclick = modalKapat;
+    $('#yCancel').onclick = () => { S.sonraGuncelle = false; modalKapat(); };
     $('#yShow').onclick = (e) => { const show = field.type === 'password'; field.type = show ? 'text' : 'password'; e.currentTarget.textContent = show ? 'Gizle' : 'Göster'; e.currentTarget.setAttribute('aria-label', show ? 'Parolayı gizle' : 'Parolayı göster'); field.focus(); };
     const active = () => sheet.isConnected && $('#modal.on .sheet') === sheet;
     const go = async () => {
@@ -2704,6 +2705,7 @@
         if (!S.dirty) S.sha = await veriSHA(S.enc);
         modalKapat(); kabukDurum(); sayfaCiz();
         toast(ok ? 'Yönetici oturumu ve kayıt bağlantısı açıldı.' : 'Yönetici oturumu açıldı. Sunucuya kayıt için yazma anahtarını yenileyin.', !ok);
+        if (S.sonraGuncelle) guncelleAc();
       } catch (e) { if (active()) error.textContent = 'Giriş tamamlanamadı: ' + e.message; }
       finally { busy = false; if (button.isConnected) button.disabled = false; }
     };
@@ -2753,7 +2755,7 @@
         S.authAdmin = true; S.owner = true; S.writeStatus = check; S.rol = TUM_ROL; S.kullanici = null; S.dirKey = record.dirKey || null; S.yPw = password;
         oturumAc(token, record.kim || S.kim, keepSession);
         field.value = ''; if (active()) modalKapat(); kabukDurum(); sayfaCiz();
-        toast('Kayıt bağlantısı yenilendi. Yönetici parolanız değişmedi.');
+        toast('Kayıt bağlantısı yenilendi. Yönetici parolanız değişmedi.'); if (S.sonraGuncelle) guncelleAc();
         try { await kulYenidenSar({ token }); } catch (_) { toast('Anahtar yenilendi; kişisel hesapların bağlantısını Veriler ve Ayarlar’dan ayrıca yenileyin.', true); }
       } catch (e) { if (active()) error.textContent = e.message; else toast('Bağlantı yenilenemedi. Mevcut oturum korunuyor.', true); }
       finally { busy = false; if (button.isConnected) button.disabled = false; }
@@ -3137,18 +3139,48 @@
     return { eski: eski.length, yeni: yeni.length, ayni, M: say(yeni, 'M'), P: say(yeni, 'P') + say(yeni, 'O'), K: say(yeni, 'K'), Y: say(yeni, 'Y'), B: say(yeni, 'B'),
       sap, sinirDegis: !hp.sinirSorun.length && (sap == null || sap > AH_ESIK), tesisDegis: hp.iptal && !hp.plan ? eski.length > 0 : !!hp.plan && !(eski.length === yeni.length && ayni === yeni.length && (g.planlar || []).some((x) => x.id === 'AH' && x.ad === hp.plan.ad && x.onay === hp.plan.onay)) };
   }
+  // Seçilen klasör tutamacı yalnız bu tarayıcıda saklanır; dosya içeriği saklanmaz.
+  function klasorHatirla(yeni) {
+    return new Promise((res) => {
+      let q; try { q = indexedDB.open('op-klasor', 1); } catch (e) { res(null); return; }
+      q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => res(null);
+      q.onsuccess = () => { try { const t = q.result.transaction('k', yeni === undefined ? 'readonly' : 'readwrite').objectStore('k'), r = yeni === undefined ? t.get('kok') : yeni ? t.put(yeni, 'kok') : t.delete('kok'); r.onsuccess = () => { q.result.close(); res(yeni === undefined ? r.result || null : null); }; r.onerror = () => { q.result.close(); res(null); }; } catch (e) { res(null); } };
+    });
+  }
+  // En yeni “Güncel Ana Harita” ile en yeni tarihli klasördeki 120/127 dökümlerini bulur; eski sürüm klasörlerine girmez.
+  async function kaynakBul(kok, muh) {
+    const harita = [], dokum = {}, tarihAl = (ad) => { const m = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(ad.trim()); return m ? m[3] + m[2] + m[1] : ''; };
+    const uygun = (ad) => /^20\d\d$/.test(ad) || tarihAl(ad) || /orman park|sınır|sinir|mesire|muhasebe|mahasebe/i.test(ad.normalize('NFC')) && !/eski|yedek|tahakkuk/i.test(ad);
+    const gez = async (dizin, derin, tarih) => {
+      for await (const x of dizin.values()) {
+        if (x.kind === 'directory') { if (derin < 5 && uygun(x.name)) await gez(x, derin + 1, tarihAl(x.name) || tarih); continue; }
+        const ad = x.name.normalize('NFC'); if (ad.startsWith('~$')) continue;
+        if (/güncel ana harita.*\.km[lz]$/i.test(ad)) harita.push(await x.getFile());
+        else if (muh && tarih && /\.(xlsx|csv)$/i.test(ad) && /(^|\D)12[07]/.test(ad)) (dokum[tarih] = dokum[tarih] || []).push(x);
+      }
+    };
+    await gez(kok, 0, tarihAl(kok.name));
+    const son = Object.keys(dokum).sort().reverse()[0], out = harita.sort((a, b) => b.lastModified - a.lastModified).slice(0, 1);
+    for (const x of son ? dokum[son] : []) out.push(await x.getFile());
+    return out;
+  }
+  // Doğrudan bağlantı: #/guncelle, gerekirse yönetici girişinden sonra pencereyi açar.
+  function guncelleAc() {
+    if (yetki('duzenle')) { S.sonraGuncelle = false; AKSIYON.kaynakGuncelle(); }
+    else { S.sonraGuncelle = true; yoneticiGiris(); }
+  }
   AKSIYON.kaynakGuncelle = () => {
     const muh = yetki('muhasebe');
     modal('Kaynakları güncelle', '<p style="margin:0;line-height:1.5"><b>Güncel Ana Harita (KMZ)</b>' + (muh ? ' ve <b>120.99 / 127 dökümlerini</b>' : ' dosyasını') + (muh ? ' seçin; dosyalar ayrı klasörlerdeyse sırayla ekleyin.' : ' seçin.') + ' Dosyalar yalnız bu tarayıcıda okunur. Kaydetmeden önce farklar gösterilir.</p>' +
-      '<div class="f"><label for="kg_f">Dosyalar</label><input class="fld" id="kg_f" type="file" multiple accept="' + (muh ? '.kmz,.kml,.xlsx,.csv' : '.kmz,.kml') + '"></div><div id="kg_bag" role="alert"></div><div id="kg_sec"></div><div id="kg_on" role="status" aria-live="polite"></div>',
+      '<div class="f"><label for="kg_f">Dosyalar</label><input class="fld" id="kg_f" type="file" multiple accept="' + (muh ? '.kmz,.kml,.xlsx,.csv' : '.kmz,.kml') + '"></div>' + (window.showDirectoryPicker ? '<div class="frow kg-klasor"><button class="btn pri" type="button" id="kgKlasor">Klasörden kendisi bulsun</button><span class="muted">Ana klasörü bir kez seçin; en yeni harita ve dökümler bulunur.</span></div>' : '') + '<div id="kg_bag" role="alert"></div><div id="kg_sec"></div><div id="kg_on" role="status" aria-live="polite"></div>',
       '<p id="kgDurum" class="kg-durum" role="status"></p><button class="btn" data-a="kgKapat">Vazgeç</button><button class="btn pri" id="kgOk" disabled>Onayla ve kaydet</button>');
     const kutu = $('#modal .sheet'); if (kutu) kutu.classList.add('genis');
     let H = null, D = [], bilet = 0, bagli = null;
     const secili = new Map();
     const bagDenetle = async () => {
       bagli = null; const ok = await yetkiKontrol(true); if (!$('#kg_bag')) return; bagli = ok; kabukDurum();
-      $('#kg_bag').innerHTML = ok ? '' : '<div class="alert red"><div><b>Sunucuya kayıt kapalı.</b> ' + esc(S.writeStatus?.reason || 'Yazma bağlantısı doğrulanamadı.') + ' Önce bunu düzeltin; aksi hâlde yüklenen dosyalar siteye işlenmez.<div class="frow"><button class="btn sm pri" data-a="kurulum" data-m="yenile">Anahtarı yenile</button><button class="btn sm" id="kgBag">Yeniden denetle</button></div></div></div>';
-      if (!ok) $('#kgBag').onclick = bagDenetle;
+      $('#kg_bag').innerHTML = ok ? '' : '<div class="alert red"><div><b>Sunucuya kayıt kapalı.</b> ' + esc(S.writeStatus?.reason || 'Yazma bağlantısı doğrulanamadı.') + ' Önce bunu düzeltin; aksi hâlde yüklenen dosyalar siteye işlenmez.<div class="frow"><button class="btn sm pri" id="kgAnahtar">Anahtarı yenile</button><button class="btn sm" id="kgBag">Yeniden denetle</button></div></div></div>';
+      if (!ok) { $('#kgBag').onclick = bagDenetle; $('#kgAnahtar').onclick = () => { S.sonraGuncelle = true; kurulum('yenile'); }; }
       denetle();
     };
     const secim = () => H ? H.parklar.map((hp, i) => { const e = $('#kgp' + i), c = $('#kgc' + i); return { hp, p: e && S.pBy[e.value], al: !!(c && c.checked) }; }) : [];
@@ -3163,8 +3195,8 @@
       const es = OPAna.esle(hp, S.veri.parks), sel = $('#kgp' + i) ? $('#kgp' + i).value : es.park, p = S.pBy[sel], hata = hp.dis > 0;
       const fk = p ? anaHaritaFark(hp, p, S.gyp) : null, deg = fk && (fk.sinirDegis || fk.tesisDegis);
       const n = (x) => x.toLocaleString('tr-TR');
-      return '<tr data-kg="' + i + '"><td class="lead"><label class="kg-sec"><input type="checkbox" id="kgc' + i + '"' + (deg && !hata && es.kesin ? ' checked' : '') + (p && !hata ? '' : ' disabled') + '><b>' + esc(hp.kisa) + '</b></label>' + (hp.iptal ? '<span class="badge b-amb">İptal</span>' : '') + '</td>' +
-        '<td data-l="Sitedeki park"><select class="fld" id="kgp' + i + '" aria-label="' + esc(hp.kisa) + ' için sitedeki park"><option value="">Eşleşme yok</option>' + S.veri.parks.map((x) => '<option' + (x.kisa === sel ? ' selected' : '') + '>' + esc(x.kisa) + '</option>').join('') + '</select>' + (sel && !es.kesin ? '<small class="amb-t">Ad birebir değil; doğruysa işaretleyin.</small>' : '') + '</td>' +
+      return '<tr data-kg="' + i + '"><td class="lead"><label class="kg-sec"><input type="checkbox" id="kgc' + i + '"' + (deg && !hata && sel ? ' checked' : '') + (p && !hata ? '' : ' disabled') + '><b>' + esc(hp.kisa) + '</b></label>' + (hp.iptal ? '<span class="badge b-amb">İptal</span>' : '') + '</td>' +
+        '<td data-l="Sitedeki park"><select class="fld" id="kgp' + i + '" aria-label="' + esc(hp.kisa) + ' için sitedeki park"><option value="">Eşleşme yok</option>' + S.veri.parks.map((x) => '<option' + (x.kisa === sel ? ' selected' : '') + '>' + esc(x.kisa) + '</option>').join('') + '</select>' + (sel && !es.kesin ? '<small class="amb-t">Ad birebir değil; yanlışsa işareti kaldırın.</small>' : '') + '</td>' +
         '<td data-l="Sınır">' + (hp.alan == null ? '—' : haMetin(hp.alan)) + (fk ? '<small>' + (hp.sinirSorun.length ? '<span class="red-t">' + esc(hp.sinirSorun[0]) + '; sınır alınmaz</span>' : fk.sap == null ? 'Sitede sınır yok; eklenecek' : fk.sinirDegis ? 'Sitede ' + haMetin((p.harita || {}).alan_ha) + ' · en çok ' + fk.sap.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' m fark' : 'Değişmedi') + '</small>' : '') + '</td>' +
         '<td data-l="Tesis ve plan">' + (hp.plan ? '<span>' + n(fk ? fk.yeni : hp.f.length) + ' çizim</span><small>' + (fk ? fk.M + ' mevcut · ' + fk.P + ' planlanan · ' + fk.K + ' kaldırılacak · ' + fk.Y + ' yol/otopark' + (fk.B ? ' · ' + fk.B + ' diğer' : '') + '<br>Sitede şimdi ' + n(fk.eski) + ' çizim' : '') + '<br>' + esc(hp.plan.ad) + (hp.plan.onay ? ' · onay ' + fd(hp.plan.onay) : ' · <span class="amb-t">onay tarihi yazmıyor</span>') + '</small>' : '<small>' + (hp.iptal ? 'Park iptal; eski plan çizimleri arşive alınır' : 'Ana haritada tesis yok; sitedeki çizimler kalır') + '</small>') + '</td>' +
         '<td data-l="Sonuç">' + (hata ? '<span class="badge b-no">Koordinat hatası</span>' : !p ? '<span class="badge b-amb">Alınmayacak</span>' : deg ? '<span class="badge b-ok">Değişecek</span>' : '<span class="badge b-gray">Aynı</span>') + (hp.sorun.length ? '<details><summary>' + hp.sorun.length + ' geometri notu</summary><small>' + hp.sorun.slice(0, 40).map(esc).join('<br>') + '</small></details>' : '') + '</td></tr>';
@@ -3209,6 +3241,21 @@
       } catch (er) { if (t === bilet) { H = null; D = []; $('#kg_on').innerHTML = '<p class="red-t">' + esc(er.message) + '</p>'; denetle(); } }
     };
     $('#kg_sec').onclick = (e) => { const b = e.target.closest('[data-kgsil]'); if (b) { secili.delete(b.dataset.kgsil); seciliOku(); } };
+    const kl = $('#kgKlasor');
+    if (kl) kl.onclick = async () => {
+      if (kl.disabled) return; let kok;
+      try {
+        kok = await klasorHatirla();
+        if (!kok || await kok.requestPermission({ mode: 'read' }) !== 'granted') { kok = await window.showDirectoryPicker({ id: 'orman-kaynak', mode: 'read' }); void klasorHatirla(kok); }
+      } catch (e) { if (e.name !== 'AbortError') $('#kg_on').innerHTML = '<p class="red-t">Klasör açılamadı: ' + esc(e.message) + '</p>'; return; }
+      kl.disabled = true; $('#kg_on').innerHTML = '<p><span class="spin"></span> Klasör taranıyor…</p>';
+      try {
+        const b = await kaynakBul(kok, muh);
+        if (!b.length) { void klasorHatirla(null); throw Error('“' + kok.name + '” içinde güncel ana harita veya 120/127 dökümü bulunamadı. Bir üst klasörü seçin.'); }
+        secili.clear(); b.forEach((f) => secili.set(/\.km[lz]$/i.test(f.name) ? 'harita' : f.name, f)); await seciliOku();
+      } catch (e) { if ($('#kg_on')) $('#kg_on').innerHTML = '<p class="red-t">' + esc(e.message) + '</p>'; }
+      finally { kl.disabled = false; }
+    };
     denetle(); void bagDenetle();
     $('#kgOk').onclick = async () => {
       if (!yetki('duzenle') || (D.length && !muh)) return;
