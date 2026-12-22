@@ -102,7 +102,10 @@
       const alt = cocuk(pf, 'Folder'), sinirK = alt.find((x) => /^01\s*[–-]/.test(adi(x))); if (!sinirK) return;
       const ad = adi(pf), p = { ad, kisa: ad.replace(/\s*[–-]\s*İPTAL.*$/, '').replace(/\s+Konaklama(?:lı|sız)\s+Orman Parkı.*$/, '').trim(), seflik: adi(sf).replace(/\s+Orman İşletme Şefliği$/, ''), iptal: /İPTAL/.test(ad), sinir: [], sinir_holes: [], sinirBilgi: [], plan: null, onceki: [], alinmayan: [], f: [], kayit: 0, atlanan: 0, sorun: [] };
       const sorun = (m) => p.sorun.push('Sınır: ' + m);
-      altKayit(sinirK).forEach((pm) => { poligonlar(pm, sorun).forEach((x) => { if (x.c.length > 2) { p.sinir.push(x.c); p.sinir_holes.push(x.holes); } }); if (!p.sinirBilgi.length) p.sinirBilgi = bilgi(pm); });
+      // 45. sürümden beri saha içindeki sahipli arazi ayrı klasörde durur; bunlar sınırın deliğidir, park parçası değildir.
+      const parkDisi = cocuk(sinirK, 'Folder').filter((x) => /(?:^| )(?:park\S* disi|sahipli)(?: |$)/.test(sade(adi(x))));
+      parkDisi.forEach((x) => sorun(sayisiz(adi(x)) + ' sınıra katılmadı (' + altKayit(x).length + ' çizim).'));
+      altKayit(sinirK).filter((pm) => !parkDisi.some((x) => x.contains(pm))).forEach((pm) => { poligonlar(pm, sorun).forEach((x) => { if (x.c.length > 2) { p.sinir.push(x.c); p.sinir_holes.push(x.holes); } }); if (!p.sinirBilgi.length) p.sinirBilgi = bilgi(pm); });
       const tk = alt.find((x) => /^02\s*[–-]/.test(adi(x)));
       if (tk) {
         const ic = cocuk(tk, 'Folder').map(adi);
