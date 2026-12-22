@@ -79,3 +79,13 @@ test('muhasebe dökümü 18 ve 19 sütunlu düzende aynı kaydı verir',()=>{
  assert.deepEqual(E.dokumSatir([Y18,s18],'120'),[b]);assert.deepEqual(E.dokumSatir([E19,s19],'120'),[b]);assert.deepEqual(E.dokumSatir([[],['Rapor'],Y18,s18],null),[b]);assert.deepEqual(E.dokumSatir([s19],'120'),[b]);
 });
 test('eksik sütunlu döküm açık hata verir',()=>{assert.throws(()=>E.dokumSatir([Y18.filter(x=>x!=='Alacak'),[]],'120'),/Alacak/);});
+
+test('yalnız arşivdeki eski planı değişen park değişmiş sayılır',()=>{const {dom,A}=ortam();try{
+ const c=(x)=>({g:'A',p:'AHF1',c:[[41,29],[41,29+x],[41.01,29]]}),y={g:'A',p:'AH',c:[[41,29],[41,29.02],[41.02,29]]},plan={id:'AH'};
+ const g={f:[y,c(.01)]};
+ assert.equal(A.arsivDegisti(g,{plan,f:[y,c(.01)]}),false);
+ assert.equal(A.arsivDegisti(g,{plan,f:[y,c(.01),c(.03)]}),true);
+ assert.equal(A.arsivDegisti(g,{plan,f:[y,c(.02)]}),true);
+ assert.equal(A.arsivDegisti(g,{plan,f:[y]}),true);
+ assert.equal(A.arsivDegisti(g,{plan:null,f:[]}),false);
+}finally{dom.window.close();}});

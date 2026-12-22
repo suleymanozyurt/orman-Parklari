@@ -153,6 +153,14 @@
     return e;
   };
 
+  // Arşive alınan “eski plan” çizimleri de karşılaştırılır; yalnız eski planı düzelen sürüm “aynı” sayılmaz.
+  A.arsivDegisti = function (g, hp) {
+    if (!hp.plan) return false;
+    const say = (f) => { const m = {}; (f || []).filter((x) => /^AHF/.test(x.p || '')).forEach((x) => { const k = x.p + '|' + root.OPGeo.geometryKey(x); m[k] = (m[k] || 0) + 1; }); return m; };
+    const a = say((g || {}).f), b = say(hp.f), k = Object.keys(a);
+    return k.length !== Object.keys(b).length || k.some((x) => a[x] !== b[x]);
+  };
+
   // Yeni park harita kaydı. Elle girilen (bilgi) katmanlar kalır; eski plan çizimleri silinmez, arşive alınır; önceki ana harita aktarımı yenisiyle değişir.
   A.uygula = function (g0, hp, ust) {
     const g = JSON.parse(JSON.stringify(g0 || {})); g.kaynak = g.kaynak || []; g.f = g.f || []; g.planlar = g.planlar || []; g.not = g.not || [];
