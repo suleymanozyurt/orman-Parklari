@@ -35,3 +35,8 @@
 
 ## v76
 - “01 – Güncel Sınır” içindeki “sahipli arazi – orman parkı DIŞI” klasörü park sınırına katılmaz; önizlemede not olarak yazılır. Önceki sürüm bu parçaları ikinci bir sınır poligonu sayıyordu.
+
+## v77
+- Telefonda Genel Durum'daki borç tutarı metnin altına iner, kesilmez. Hesaplama tabloları kendi içinde kayar; park dosyasındaki uzun durum etiketi satıra bölünür.
+- Yalnız arşivdeki eski planı değişen park artık “Aynı” sayılmaz, “Değişecek” olarak işaretli gelir (47. sürümde Kayabaşı).
+- Statüsü boş parkta Ek-2 satırına “undefined” yazılmaz.
