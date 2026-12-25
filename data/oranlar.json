@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-24T20:10:34+03:00",
+ "guncelleme": "2026-12-25T17:39:57+03:00",
  "tufe": {
   "seri": "TÜFE (2025=100 bağlantılı) on iki aylık ortalamalara göre değişim oranı",
   "kaynak": "TÜİK Tüketici Fiyat Endeksi bültenleri",
@@ -204,7 +204,7 @@
     null
    ]
   },
-  "son_kontrol": "2026-12-24 20:10",
+  "son_kontrol": "2026-12-25 17:39",
   "kayit": {
    "2026-10": {
     "alindi": "2026-11-03 17:59",
@@ -215,13 +215,13 @@
     "kaynak": "TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre)"
    }
   },
-  "son_deneme": "2026-12-24 20:10",
-  "son_basarili_kontrol": "2026-12-24 20:10"
+  "son_deneme": "2026-12-25 17:39",
+  "son_basarili_kontrol": "2026-12-25 17:39"
  },
  "gz": {
   "kaynak": "6183 s.K. m.51 — Cumhurbaşkanı Kararları (Resmî Gazete)",
   "son_kontrol": "2026-12-24 20:10",
-  "durum": "Resmî Gazete: 7 günlük tarama tamamlandı; yeni oran varsa yürürlük tablosuna işlendi.",
+  "durum": "Tarama eksik: 0/7 günlük fihriste erişildi; 0 karar okunamadı. Son kayıtlı oranlar korunuyor.",
   "oranlar": [
    [
     "2010-10-19",
@@ -260,17 +260,32 @@
     0.037
    ]
   ],
-  "son_deneme": "2026-12-24 20:10",
+  "son_deneme": "2026-12-25 17:39",
   "tarama": {
    "istenen": 7,
-   "ok": 7,
-   "eksik": [],
+   "ok": 0,
+   "eksik": [
+    "2026-12-25",
+    "2026-12-24",
+    "2026-12-23",
+    "2026-12-22",
+    "2026-12-21",
+    "2026-12-20",
+    "2026-12-19"
+   ],
    "karar_eksik": []
   },
   "son_basarili_kontrol": "2026-12-24 20:10"
  },
  "gz_kdv": 0.2,
  "son_calisma_kaydi": [
+  "RG 2026-12-25 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "RG 2026-12-24 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "RG 2026-12-23 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "RG 2026-12-22 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "RG 2026-12-21 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "RG 2026-12-20 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
+  "RG 2026-12-19 alınamadı: <urlopen error [Errno -3] Temporary failure in name resolution>",
   "TÜFE (portal): TÜİK Veri Portalı (DF_TUFE_SDMX_TT10, on iki aylık ortalamalara göre) — 23 bilinen ayla doğrulandı"
  ]
 }
